@@ -1,0 +1,5 @@
+# The node keeps ~0.5 MB Signer / ObfPolicy values on the stack; the production
+# runtime pins 16 MiB thread stacks (see crates/ecyc-node/src/main.rs). Mirror
+# that for `cargo test`: libtest threads default to 2 MiB and overflow.
+[env]
+RUST_MIN_STACK = "16777216"

@@ -1,0 +1,25 @@
+{
+  "campaign_hash": "029bbff1ac32805e8e0d5954a45bf842b93a97fc25252cbf8c4134f27c0dd306",
+  "derivation": {
+    "all_validator_keys_match_genesis_registration": true,
+    "keygen_epoch": "musig_epoch_seed(a_seed)",
+    "matrix_epoch": "musig_epoch_seed(a_seed)",
+    "secret_transform": "hash32:ECyc-L1/musig/valsecret+unhex"
+  },
+  "seal": {
+    "bitmap": 7,
+    "quorum": 3,
+    "r_agg_rows": 6,
+    "sid": "92748a2fc2da38cc6f7076d003a7dac2974a6baad456cff206f70d73681ff305",
+    "signers": [
+      0,
+      1,
+      2
+    ],
+    "z_rows": 16
+  },
+  "verify_below_quorum_rejected": true,
+  "verify_honest": true,
+  "verify_tampered_z_rejected": true,
+  "verify_wrong_message_rejected": true
+}

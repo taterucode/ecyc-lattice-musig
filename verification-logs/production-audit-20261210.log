@@ -1,0 +1,716 @@
+
+===== [12:58:13Z] cargo test --release --workspace =====
+   Compiling serde v1.0.230
+   Compiling crossbeam-utils v0.8.23
+   Compiling syn v2.0.119
+   Compiling zerocopy v0.8.66
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling regex-syntax v0.8.12
+   Compiling zerocopy-derive v0.8.66
+   Compiling anstyle v1.0.15
+   Compiling clap_lex v1.1.2
+   Compiling ciborium-io v0.2.2
+   Compiling plotters-backend v0.3.7
+   Compiling plotters-svg v0.3.7
+   Compiling clap_builder v4.6.10
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling regex-automata v0.4.19
+   Compiling itertools v0.10.5
+   Compiling cast v0.3.0
+   Compiling same-file v1.0.6
+   Compiling walkdir v2.5.1
+   Compiling criterion-plot v0.5.0
+   Compiling rayon v1.12.0
+   Compiling plotters v0.3.7
+   Compiling regex v1.13.2
+   Compiling ciborium v0.2.2
+   Compiling clap v4.6.10
+   Compiling tinytemplate v1.2.1
+   Compiling is-terminal v0.4.17
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling serde_urlencoded v0.7.1
+   Compiling criterion v0.5.1
+   Compiling axum v0.8.9
+   Compiling ecyc-sig v3.0.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-sig)
+   Compiling ecyc-node v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-node)
+   Compiling ecyc-ring v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-ring)
+   Compiling ecyc-obf v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-obf)
+   Compiling ecyc-cycle v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-cycle)
+   Compiling ecyc-node-v3 v3.0.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-node-v3)
+    Finished `release` profile [optimized] target(s) in 1m 16s
+     Running unittests src/lib.rs (target/release/build/ecyc-cycle/cc3cb3dfee13bd30/out/ecyc_cycle-cc3cb3dfee13bd30)
+
+running 7 tests
+test tests::cross_ring_witness_and_crt_companion_both_directions ... ok
+test tests::fasta_matches_reference_keygen ... ok
+test tests::aggregation_with_rogue_key_defense ... ok
+test tests::per_prime_companion_is_consistency_only_forgery_demo ... ok
+test tests::fs_challenges_are_deterministic_and_domain_separated ... ok
+test tests::sign_verify_roundtrip_both_rings ... ok
+test tests::side_channel_audit_rejection_uniformity_and_timing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.32s
+
+     Running unittests src/main.rs (target/release/build/ecyc-node/d72bc81feca9b17f/out/ecyc_node-d72bc81feca9b17f)
+
+running 7 tests
+test tests::health_returns_200_with_locked_params ... ok
+test tests::healthcheck_probe_reports_200 ... ok
+test tests::metrics_expose_and_index ... ok
+test tests::obf_compile_and_eval_endpoint ... ok
+test tests::prove_then_verify_endpoint_roundtrip ... ok
+test tests::verify_rejects_tampered_and_malformed_transcripts ... ok
+test tests::full_2cycle_roundtrip_endpoint ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.28s
+
+     Running unittests src/bin/dump-legacy.rs (target/release/build/ecyc-node-v3/e5d4d5aef727e34f/out/dump_legacy-e5d4d5aef727e34f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/build/ecyc-node-v3/50a4e3055aac425e/out/ecyc_node_v3-50a4e3055aac425e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-obf/5dff84f783067bdf/out/ecyc_obf-5dff84f783067bdf)
+
+running 5 tests
+test tests::depth2_majority_policy_accepts_and_rejects ... ok
+test tests::kernel_is_planted_and_gate_keys_collide_on_frozen_p ... ok
+test tests::slice_lower_bound_instantiation ... ok
+test tests::tampered_evaluations_are_rejected ... ok
+test tests::clumped_profile_exhibit_targetb_v2 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.09s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-ring/1fa77098582b095f/out/ecyc_ring-1fa77098582b095f)
+
+running 8 tests
+test tests::barrett_reduction_matches_modulo ... ok
+test tests::chamber_decomposition_is_canonical_and_unique ... ok
+test tests::galois_automorphisms_are_multiplicative_and_involutive ... ok
+test tests::locked_primes_are_prime_and_structurally_sound ... ok
+test tests::psi_tables_self_verify_and_roundtrip ... ok
+test tests::sparse_ternary_path_equals_schoolbook ... ok
+test tests::ntt_mul_equals_schoolbook_both_rings_and_crt ... ok
+test tests_v3_profile::v3_profile_bounds_and_coupling_law ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-sig/81747fb48cd765d2/out/ecyc_sig-81747fb48cd765d2)
+
+running 6 tests
+test tests::cross_ring_witness_and_crt_companion_both_directions ... ok
+test tests::fasta_matches_reference_keygen ... ok
+test tests::aggregation_with_rogue_key_defense ... ok
+test tests::fs_challenges_are_deterministic_and_domain_separated ... ok
+test tests::sign_verify_roundtrip_both_rings ... ok
+test tests::side_channel_audit_rejection_uniformity_and_timing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+   Doc-tests ecyc_cycle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_obf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_ring
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_sig
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[tests] section ok
+
+===== [13:00:45Z] C++ Bitcoin-Core-style port: selftest + live transcript + tamper fuzz =====
+selftest: Barrett/NTT/schoolbook cross-checks PASS
+v3_live_deploy.json: ring 1 verify -> ACCEPT (sign_us=8038 tries=9)
+  File "/home/z/my-project/ecyc-sis/scripts/tamper_fuzz.py", line 25
+    rng = random.Random(0xECYC)  # deterministic fuzz corpus
+                           ^
+SyntaxError: invalid hexadecimal literal
+
+===== [13:00:45Z] Lean 4 re-certification (lake build) =====
+Build completed successfully.
+
+===== [13:00:47Z] go-live smoke (all routes) =====
+== ECyc-SIS go-live: preflight ==
+repo root : /home/z/my-project/ecyc-sis
+port      : 8080
+started   : 2026-12-10T13:00:47Z
+toolchain : rustc 1.100.1 (20ddd0171 2026-11-25)
+== building release node (cargo build --release -p ecyc-node) ==
+binary    : rust/target/release/ecyc-node (2.4M)
+== launching node on port 8080 ==
+healthy   : GET /health -> 200 (after ~0 s)
+== smoke test: routes ==
+  ok    GET /health (200)
+  ok    /health status ok
+  ok    /health locked q1
+  ok    GET / (demo page) (200)
+  ok    GET /metrics (200)
+  skip  /pkg/* (wasm package not built)
+== smoke test: obfuscator ==
+  ok    /v1/obf/compile (df8c49b97ad47f07517f3a2667b23f96)
+  ok    /v1/obf/eval (fired 0/3 gates)
+== smoke test: separate prove -> verify endpoints (real rejection sampling) ==
+  ok    /v1/cycle/prove (ring 1, 908 tries)
+  ok    /v1/cycle/verify (same-ring + CRT companion)
+  ok    tampered z -> 400 (400)
+  cycle round trip wall time: 1 s
+== result: 10 passed, 0 failed ==
+finished  : 2026-12-10T13:00:48Z
+node stopped (pid 6624)
+
+===== [13:01:00Z] C++ Bitcoin-Core-style port: selftest + live transcript + tamper fuzz =====
+selftest: Barrett/NTT/schoolbook cross-checks PASS
+v3_live_deploy.json: ring 1 verify -> ACCEPT (sign_us=8038 tries=9)
+== control (unmodified transcript) ==
+  control                            -> ACCEPT
+== 100 tampered transcripts (deterministic seed 0xECYC) ==
+  case   0 [pk]                      -> reject
+  case   1 [z-coeff]                 -> reject
+  case   2 [pk]                      -> reject
+  case   3 [z-coeff]                 -> reject
+  case   4 [z-overflow]              -> reject
+  case   5 [z-coeff]                 -> reject
+  case   6 [z-coeff]                 -> reject
+  case   7 [context]                 -> reject
+  case   8 [z-zero-row]              -> reject
+  case   9 [context]                 -> reject
+  case  10 [z-zero-row]              -> reject
+  case  11 [z-overflow]              -> reject
+  case  12 [context]                 -> reject
+  case  13 [z-coeff]                 -> reject
+  case  14 [r_hi]                    -> reject
+  case  15 [r_hi]                    -> reject
+  case  16 [pk]                      -> reject
+  case  17 [z-coeff]                 -> reject
+  case  18 [context]                 -> reject
+  case  19 [z-coeff]                 -> reject
+  case  20 [z-coeff]                 -> reject
+  case  21 [z-coeff]                 -> reject
+  case  22 [z-zero-row]              -> reject
+  case  23 [z-coeff]                 -> reject
+  case  24 [z-overflow]              -> reject
+  case  25 [z-overflow]              -> reject
+  case  26 [context]                 -> reject
+  case  27 [z-overflow]              -> reject
+  case  28 [z-overflow]              -> reject
+  case  29 [z-coeff]                 -> reject
+  case  30 [z-coeff]                 -> reject
+  case  31 [z-overflow]              -> reject
+  case  32 [z-coeff]                 -> reject
+  case  33 [z-zero-row]              -> reject
+  case  34 [z-overflow]              -> reject
+  case  35 [z-zero-row]              -> reject
+  case  36 [z-zero-row]              -> reject
+  case  37 [z-coeff]                 -> reject
+  case  38 [pk]                      -> reject
+  case  39 [z-coeff]                 -> reject
+  case  40 [context]                 -> reject
+  case  41 [z-coeff]                 -> reject
+  case  42 [z-zero-row]              -> reject
+  case  43 [z-zero-row]              -> reject
+  case  44 [z-coeff]                 -> reject
+  case  45 [r_hi]                    -> reject
+  case  46 [z-coeff]                 -> reject
+  case  47 [z-overflow]              -> reject
+  case  48 [context]                 -> reject
+  case  49 [z-coeff]                 -> reject
+  case  50 [z-coeff]                 -> reject
+  case  51 [z-coeff]                 -> reject
+  case  52 [r_hi]                    -> reject
+  case  53 [z-coeff]                 -> reject
+  case  54 [z-overflow]              -> reject
+  case  55 [z-coeff]                 -> reject
+  case  56 [r_hi]                    -> reject
+  case  57 [z-zero-row]              -> reject
+  case  58 [z-coeff]                 -> reject
+  case  59 [z-overflow]              -> reject
+  case  60 [z-overflow]              -> reject
+  case  61 [pk]                      -> reject
+  case  62 [r_hi]                    -> reject
+  case  63 [z-coeff]                 -> reject
+  case  64 [r_hi]                    -> reject
+  case  65 [z-coeff]                 -> reject
+  case  66 [pk]                      -> reject
+  case  67 [z-coeff]                 -> reject
+  case  68 [r_hi]                    -> reject
+  case  69 [z-coeff]                 -> reject
+  case  70 [z-coeff]                 -> reject
+  case  71 [context]                 -> reject
+  case  72 [z-coeff]                 -> reject
+  case  73 [z-zero-row]              -> reject
+  case  74 [z-coeff]                 -> reject
+  case  75 [z-coeff]                 -> reject
+  case  76 [z-overflow]              -> reject
+  case  77 [r_hi]                    -> reject
+  case  78 [z-overflow]              -> reject
+  case  79 [z-zero-row]              -> reject
+  case  80 [r_hi]                    -> reject
+  case  81 [z-zero-row]              -> reject
+  case  82 [z-coeff]                 -> reject
+  case  83 [z-coeff]                 -> reject
+  case  84 [z-coeff]                 -> reject
+  case  85 [z-zero-row]              -> reject
+  case  86 [z-overflow]              -> reject
+  case  87 [pk]                      -> reject
+  case  88 [r_hi]                    -> reject
+  case  89 [z-coeff]                 -> reject
+  case  90 [z-coeff]                 -> reject
+  case  91 [z-coeff]                 -> reject
+  case  92 [pk]                      -> reject
+  case  93 [z-coeff]                 -> reject
+  case  94 [r_hi]                    -> reject
+  case  95 [context]                 -> reject
+  case  96 [pk]                      -> reject
+  case  97 [z-coeff]                 -> reject
+  case  98 [z-coeff]                 -> reject
+  case  99 [z-overflow]              -> reject
+== summary ==
+tampered rejected : 100/100
+mutation classes  : {'pk': 9, 'z-coeff': 41, 'z-overflow': 16, 'context': 9, 'z-zero-row': 13, 'r_hi': 12}
+RESULT: PASS — every tampered transcript rejected
+
+===== [13:01:06Z] upstream lattice-estimator re-run =====
+[estimator] cloning upstream malb/lattice-estimator...
+Cloning into '/tmp/lattice-estimator'...
+Traceback (most recent call last):
+  File "/home/z/my-project/ecyc-sis/scripts/ecyc_estimator_audit.py", line 30, in <module>
+    import estimator  # noqa: E402
+    ^^^^^^^^^^^^^^^^
+  File "/tmp/lattice-estimator/estimator/__init__.py", line 6, in <module>
+    from .reduction import RC
+  File "/tmp/lattice-estimator/estimator/reduction.py", line 6, in <module>
+    from sage.all import ZZ, RR, pi, e, find_root, ceil, floor, log, oo, round, sqrt
+ModuleNotFoundError: No module named 'sage'
+
+===== [13:01:32Z] upstream lattice-estimator re-run =====
+== maintained lattice-estimator: audit run ==
+upstream commit: 67e4e7d
+python: 3.12.16  shim: /tmp/sageshim (math+mpmath)
+
+== Part 1: shim validation against the estimator's own doctests ==
+  [OK ] RC.beta(1.0121) = 50  (doctest: 50)
+  [OK ] RC.beta(1.0093) = 100  (doctest: 100)
+  [OK ] RC.beta(1.0024) = 808  (doctest: 808; Chen reports 800)
+  [OK ] gb_cost(128,[(2,256)]) dreg = 17 (expect 17), rop = 2^144.6 (expect ≈144.6)
+  [OK ] cost_euclidean(d=40, q=2^200) rop==oo and beta==40 (doctest)
+  [OK ] cost_euclidean(n=32,q≈2^32,lb=256) rop==oo (doctest)
+  [OK ] Dilithium2_MSIS_WkUnf lattice(lgsa): 2^151.2 β=423 ζ=0 d=2304 (doctest: 2^151.2, 423, 0, 2304)
+  [OK ] SIS(113,2048,16) lattice(lgsa): 2^71.5 β=144 ζ=0 d=494 (doctest: 2^71.5, 144, 0, 494)
+
+  shim validation: 8 ok / 0 fail
+
+== Part 2: ECyc-SIS instances, maintained estimator ==
+
+-- rewind forgery, ring q1 (γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (1s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^   88.5   β =   303   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  121.3   β =   303   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (1s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  119.1   β =   298   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^   89.1   β =   305   d =  10752   (5s)
+
+-- rewind forgery, ring q2 (γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (1s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^   88.5   β =   303   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  121.3   β =   303   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (1s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  119.1   β =   298   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^   89.1   β =   305   d =  10752   (5s)
+
+-- direct forgery, ring q1 (γ=32744)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (1s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  101.9   β =   349   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  134.7   β =   349   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (1s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  131.8   β =   344   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^  102.2   β =   350   d =  10752   (5s)
+
+-- CRT companion forgery (mod Q, γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = 2^  314.8   β =  1078   ζ =  5375   d =   5377   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  230.4   β =   789   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = 2^  288.9   β =   884   ζ =  8064   d =   2688   (0s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  263.2   β =   789   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = 2^  272.9   β =   859   ζ =  7746   d =   3006   (0s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  256.2   β =   791   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^  230.7   β =   790   d =  10752   (7s)
+
+-- key recovery, ternary x (γ=1)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] rop = oo (infeasible in model)   (0s)
+
+-- key recovery, CRT-combined ternary (γ=1)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] rop = oo (infeasible in model)   (0s)
+
+-- obfuscator collision-fiber shift (γ=2)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] rop = oo (infeasible in model)   (0s)
+   manual grid min (lgsa, ADPS16)         infeasible across the whole grid   (5s)
+
+== quantum convention: 2^(0.265·β) applied to the maintained β ==
+   rewind forgery, ring q1 (γ=65488)            β=  305 -> 2^81 quantum
+   rewind forgery, ring q2 (γ=65488)            β=  305 -> 2^81 quantum
+   direct forgery, ring q1 (γ=32744)            β=  350 -> 2^93 quantum
+   CRT companion forgery (mod Q, γ=65488)       β=  790 -> 2^209 quantum
+   key recovery, ternary x (γ=1)                infeasible in-model (β beyond brackets)
+   key recovery, CRT-combined ternary (γ=1)     infeasible in-model (β beyond brackets)
+   obfuscator collision-fiber shift (γ=2)       infeasible in-model (β beyond brackets)
+
+done.
+  [OK ] Dilithium2_MSIS_WkUnf lattice(lgsa): 2^151.2 β=423 ζ=0 d=2304 (doctest: 2^151.2, 423, 0, 2304)
+  [OK ] SIS(113,2048,16) lattice(lgsa): 2^71.5 β=144 ζ=0 d=494 (doctest: 2^71.5, 144, 0, 494)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (1s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^   88.5   β =   303   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  121.3   β =   303   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (1s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  119.1   β =   298   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^   89.1   β =   305   d =  10752   (5s)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (1s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^   88.5   β =   303   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  121.3   β =   303   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (1s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  119.1   β =   298   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^   89.1   β =   305   d =  10752   (5s)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (1s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  101.9   β =   349   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  134.7   β =   349   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (1s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  131.8   β =   344   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^  102.2   β =   350   d =  10752   (5s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  230.4   β =   789   ζ =     1   d =  10751   (1s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  263.2   β =   789   ζ =     0   d =  10752   (0s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  256.2   β =   791   ζ =     0   d =  10752   (0s)
+   manual grid min (lgsa, ADPS16)         rop = 2^  230.7   β =   790   d =  10752   (7s)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = oo (infeasible in model)   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = oo (infeasible in model)   (0s)
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = oo (infeasible in model)   (0s)
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] rop = oo (infeasible in model)   (0s)
+   manual grid min (lgsa, ADPS16)         infeasible across the whole grid   (5s)
+== quantum convention: 2^(0.265·β) applied to the maintained β ==
+   rewind forgery, ring q1 (γ=65488)            β=  305 -> 2^81 quantum
+   rewind forgery, ring q2 (γ=65488)            β=  305 -> 2^81 quantum
+   direct forgery, ring q1 (γ=32744)            β=  350 -> 2^93 quantum
+   CRT companion forgery (mod Q, γ=65488)       β=  790 -> 2^209 quantum
+   key recovery, ternary x (γ=1)                infeasible in-model (β beyond brackets)
+   key recovery, CRT-combined ternary (γ=1)     infeasible in-model (β beyond brackets)
+   obfuscator collision-fiber shift (γ=2)       infeasible in-model (β beyond brackets)
+
+===== [13:03:19Z] cargo clippy --release --workspace =====
+    Checking itoa v1.0.19
+    Checking pin-project-lite v0.2.19
+    Checking bytes v1.12.2
+    Checking libc v0.2.191
+    Checking futures-core v0.3.34
+    Checking http v1.6.0
+    Checking mio v1.2.5
+    Checking http-body v1.1.0
+    Checking socket2 v0.6.5
+    Checking serde_core v1.0.230
+    Checking once_cell v1.21.4
+    Checking tracing-core v0.1.36
+    Checking tokio v1.54.1
+    Checking constant_time_eq v0.6.2
+    Checking cpufeatures v0.3.2
+    Checking cfg-if v1.0.5
+    Checking arrayvec v0.7.9
+    Checking log v0.4.35
+    Checking tower-service v0.3.3
+    Checking tracing v0.1.44
+    Checking blake3 v1.8.9
+    Checking httparse v1.10.1
+    Checking futures-task v0.3.34
+    Checking ecyc-ring v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-ring)
+warning: the loop variable `i` is used to index `a`
+   --> crates/ecyc-ring/src/lib.rs:481:14
+    |
+481 |     for i in 0..D {
+    |              ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-ring/src/lib.rs:485:18
+    |
+485 |         let ai = a[i] as i128;
+    |                  ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator and `.enumerate()`
+    |
+481 -     for i in 0..D {
+481 +     for (i, <item>) in a.iter().enumerate().take(D) {
+    |
+
+warning: the loop variable `j` is used to index `b`
+   --> crates/ecyc-ring/src/lib.rs:486:18
+    |
+486 |         for j in 0..D {
+    |                  ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-ring/src/lib.rs:491:38
+    |
+491 |                 res[idx - D] -= ai * b[j] as i128; // X^d ≡ -1
+    |                                      ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+help: consider using an iterator and `.enumerate()`
+    |
+486 -         for j in 0..D {
+486 +         for (j, <item>) in b.iter().enumerate().take(D) {
+    |
+
+warning: the loop variable `i` is used to index `a`
+   --> crates/ecyc-ring/src/lib.rs:555:14
+    |
+555 |     for i in 0..D {
+    |              ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-ring/src/lib.rs:560:29
+    |
+560 |             out[exp - D] = -a[i];
+    |                             ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+help: consider using an iterator and `.enumerate()`
+    |
+555 -     for i in 0..D {
+555 +     for (i, <item>) in a.iter().enumerate().take(D) {
+    |
+
+warning: the loop variable `i` is used to index `a`
+   --> crates/ecyc-ring/src/lib.rs:570:14
+    |
+570 |     for i in 0..D {
+    |              ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-ring/src/lib.rs:575:29
+    |
+575 |             out[exp - D] = -a[i];
+    |                             ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+help: consider using an iterator and `.enumerate()`
+    |
+570 -     for i in 0..D {
+570 +     for (i, <item>) in a.iter().enumerate().take(D) {
+    |
+
+warning: `ecyc-ring` (lib) generated 4 warnings
+    Checking atomic-waker v1.1.2
+    Checking tower-layer v0.3.3
+    Checking percent-encoding v2.3.2
+    Checking slab v0.4.12
+    Checking smallvec v1.16.6
+    Checking sync_wrapper v1.0.3
+    Checking subtle v2.6.1
+    Checking httpdate v1.0.3
+    Checking futures-util v0.3.34
+    Checking hyper v1.13.1
+    Checking form_urlencoded v1.2.3
+    Checking serde v1.0.230
+    Checking zmij v1.0.23
+    Checking http-body-util v0.1.5
+    Checking mime v0.3.18
+    Checking memchr v2.8.4
+    Checking ryu v1.0.23
+    Checking serde_urlencoded v0.7.1
+    Checking axum-core v0.5.6
+    Checking serde_json v1.0.157
+    Checking hyper-util v0.1.22
+    Checking tower v0.5.3
+    Checking ecyc-cycle v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-cycle)
+warning: this function has too many arguments (8/7)
+   --> crates/ecyc-cycle/src/lib.rs:528:1
+    |
+528 | / pub fn verify_in_companion_ring(
+529 | |     a: &Matrix,
+530 | |     a_seed: &[u8; 32],
+531 | |     pk: &PublicKey,
+...   |
+536 | |     p_other: &RingParams,
+537 | | ) -> bool {
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#too_many_arguments
+    = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: manual `RangeInclusive::contains` implementation
+   --> crates/ecyc-cycle/src/lib.rs:627:13
+    |
+627 |     assert!(m >= 1 && m <= M_PARTY_MAX, "1..=16 parties");
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `(1..=M_PARTY_MAX).contains(&m)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#manual_range_contains
+    = note: `#[warn(clippy::manual_range_contains)]` on by default
+
+warning: `ecyc-cycle` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p ecyc-cycle -- ` to apply 1 suggestion)
+    Checking serde_path_to_error v0.1.20
+    Checking matchit v0.8.4
+    Checking ecyc-sig v3.0.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-sig)
+    Checking axum v0.8.9
+warning: manual `RangeInclusive::contains` implementation
+   --> crates/ecyc-sig/src/lib.rs:537:13
+    |
+537 |     assert!(m >= 1 && m <= M_PARTY_MAX, "1..=16 parties");
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `(1..=M_PARTY_MAX).contains(&m)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#manual_range_contains
+    = note: `#[warn(clippy::manual_range_contains)]` on by default
+
+warning: `ecyc-sig` (lib) generated 1 warning (run `cargo clippy --fix --lib -p ecyc-sig -- ` to apply 1 suggestion)
+    Checking ecyc-obf v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-obf)
+warning: the loop variable `u` is only used to index `delta`
+   --> crates/ecyc-obf/src/lib.rs:158:18
+    |
+158 |         for u in 1..L {
+    |                  ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-obf/src/lib.rs:163:21
+    |
+163 |                     delta[u][idx] = if rng.next_u64() & 1 == 0 { 1 } else { -1 };
+    |                     ^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator
+    |
+158 -         for u in 1..L {
+158 +         for <item> in delta.iter_mut().take(L).skip(1) {
+    |
+
+warning: the loop variable `v` is only used to index `a`
+   --> crates/ecyc-obf/src/lib.rs:171:18
+    |
+171 |         for v in 0..S {
+    |                  ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-obf/src/lib.rs:184:17
+    |
+184 |                 a[v][0][j] = (-acc[j]).rem_euclid(q);
+    |                 ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+help: consider using an iterator
+    |
+171 -         for v in 0..S {
+171 +         for <item> in a.iter_mut().take(S) {
+    |
+
+warning: the loop variable `i` is used to index `x_key[u]`
+   --> crates/ecyc-obf/src/lib.rs:202:26
+    |
+202 |                 for i in 0..D {
+    |                          ^^^^
+    |
+note: for this index operation
+   --> crates/ecyc-obf/src/lib.rs:209:21
+    |
+209 |                     x_key[u][i] += term;
+    |                     ^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+help: consider using an iterator and `.enumerate()`
+    |
+202 -                 for i in 0..D {
+202 +                 for (i, <item>) in x_key[u].iter_mut().enumerate().take(D) {
+    |
+
+warning: `ecyc-obf` (lib) generated 3 warnings
+    Checking ecyc-node-v3 v3.0.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-node-v3)
+    Checking ecyc-node v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-node)
+warning: casting to the same type is unnecessary (`i64` -> `i64`)
+   --> crates/ecyc-node/src/main.rs:507:17
+    |
+507 |     let m_max = p.m_buckets as i64;
+    |                 ^^^^^^^^^^^^^^^^^^ help: try: `p.m_buckets`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unnecessary_cast
+    = note: `#[warn(clippy::unnecessary_cast)]` on by default
+
+warning: `ecyc-node` (bin "ecyc-node") generated 1 warning (run `cargo clippy --fix --bin "ecyc-node" -p ecyc-node -- ` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 11.05s
+13:03:19Z [clippy] warnings+errors: 16

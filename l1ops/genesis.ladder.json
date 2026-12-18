@@ -1,0 +1,46 @@
+{
+  "_comment": "ECyc One challenge ladder (devnet profile). Vault amounts are sats committed at genesis in the ladder table (NOT user accounts). Tier 3 is the production ECyc-SIS v3 instance: a designated challenge key whose secret is discarded at genesis-build time (live) or derived from the documented devnet seed (devnet, so the safe-mode freeze is testable). Cascade: an unclaimed vault whose expires_h passes rolls its funds to the next tier, deterministically, in consensus. Devnet expiry heights sit beyond a full acceptance-battery run so every tier stays claimable during the run (cascade logic is unit-tested; live heights are in deploy/launch/production.json).",
+  "ladder": [
+    {
+      "tier": 0,
+      "name": "toy-sanity",
+      "scheme": "sis",
+      "n": 64,
+      "k": 2,
+      "q": 7681,
+      "beta": 12,
+      "amount": 200000,
+      "expires_h": 2000
+    },
+    {
+      "tier": 1,
+      "name": "warmup-bkz",
+      "scheme": "sis",
+      "n": 128,
+      "k": 3,
+      "q": 12289,
+      "beta": 16,
+      "amount": 800000,
+      "expires_h": 3000
+    },
+    {
+      "tier": 2,
+      "name": "near-miss",
+      "scheme": "sis",
+      "n": 256,
+      "k": 4,
+      "q": 8380417,
+      "beta": 20,
+      "amount": 2000000,
+      "expires_h": 4000
+    },
+    {
+      "tier": 3,
+      "name": "ecyc-sis-v3-prod",
+      "scheme": "v3",
+      "amount": 5000000,
+      "expires_h": 0
+    }
+  ],
+  "duel_oracle_seed": "6cf72095f7208a0a9d8837628f63597d239a33b33b528ea74b2eaea99ee21dee"
+}

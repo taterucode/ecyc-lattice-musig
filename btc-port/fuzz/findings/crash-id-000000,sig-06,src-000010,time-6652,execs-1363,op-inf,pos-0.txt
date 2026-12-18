@@ -1,0 +1,3 @@
+=== crash file: /home/z/my-project/ecyc-one/btc-port/fuzz/findings/crash-id-000000,sig-06,src-000010,time-6652,execs-1363,op-inf,pos-0 (42861 bytes)
+--- repro (ASan/UBSan):
+harness_verify: src/ecyc_sis.cpp:414: void json::Parser::val(json::Value&): Assertion `*p == '}'' failed.

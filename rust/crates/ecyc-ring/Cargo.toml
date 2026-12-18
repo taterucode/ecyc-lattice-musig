@@ -1,0 +1,15 @@
+[package]
+name = "ecyc-ring"
+version = "0.1.0"
+edition = "2021"
+description = "Coupled 2-cycle negacyclic NTT rings R_{q1}, R_{q2} and the CRT companion ring (d = 256): O(d log d) Cooley–Tukey / Gentleman–Sande transforms, Barrett reduction, zero-multiplication Galois automorphisms, canonical HighBits_alpha chamber decomposition."
+license = "MIT"
+
+[dependencies]
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[[bench]]
+name = "ring"
+harness = false

@@ -1,0 +1,21 @@
+ECyc-L1/L2 acceptance run — 20261217T113313Z
+chain: ecycl1-testnet4  genesis: ee82f856ca481431ac5b098d9d02f55894bd2c526945ff795c149c09655300ba
+
+========== PHASE V — view-change: proposer killed mid-slot ==========
+[V] tip h3; next-slot round-0 proposer = val0
+[V] PASS — view_state RPC exposed (round, timeout, proposer) | height=4 round=0 view_timeout_s=2
+[V] FAIL — active proposer val0 killed mid-slot (before its proposal) | tip h3, duty height h4, victim val0
+[V] PASS — chain advances past the killed proposer (view change) | tip h3 -> h7
+[V] FAIL — the height sealed through a view change (round > 0) | h7 round=0 proposer=val3
+[V] FAIL — block carries the justifying timeout_qc for the prior round | qc (hNone, rNone) votes=0
+[V] PASS — view-changed proposer = (height + round) mod N != dead slot | proposer=val3 at round 0
+[V] PASS — view-changed block carries a full committee quorum | sigs=[0, 1, 3]
+[V] PASS — view-change state reset after the seal (round back to 0) | next height 8 at round 0
+[V] PASS — killed proposer val0 restored and re-synced | val0 at tip 7
+
+========== SUMMARY ==========
+6/9 checks passed at 20261217T113313Z
+  FAILED: [V] active proposer val0 killed mid-slot (before its proposal)
+  FAILED: [V] the height sealed through a view change (round > 0)
+  FAILED: [V] block carries the justifying timeout_qc for the prior round
+markdown summary: /home/z/my-project/ecyc-one/l1ops/../verification-logs/l1l2-acceptance-20261217T113313Z.md

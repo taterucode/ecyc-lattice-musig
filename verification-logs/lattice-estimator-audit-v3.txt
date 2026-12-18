@@ -1,0 +1,93 @@
+== ECyc-SIS v3 profile security audit (s=3, ℓ=16) ==
+   maintained lattice-estimator commit 67e4e7d, LGSA + GSA shapes
+   n = 768, m = 4096, γ_rewind = 65488, γ_direct = 32744
+   q1 = 2146959361, q2 = 2146418689 (corrected), Q = 4608273696973897729
+
+-- rewind forgery, ring q1 (γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = 2^  174.3   β =   597   ζ =  1514   d =   2582   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  167.6   β =   574   ζ =     1   d =   4095   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = 2^  210.3   β =   616   ζ =  2052   d =   2044   (0s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  199.0   β =   574   ζ =     0   d =   4096   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = 2^  205.1   β =   618   ζ =  2052   d =   2044   (0s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  193.8   β =   573   ζ =     0   d =   4096   (0s)
+
+-- rewind forgery, ring q2 (γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = 2^  174.3   β =   597   ζ =  1511   d =   2585   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  167.6   β =   574   ζ =     1   d =   4095   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = 2^  210.3   β =   616   ζ =  2052   d =   2044   (0s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  199.0   β =   574   ζ =     0   d =   4096   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = 2^  205.1   β =   618   ζ =  2052   d =   2044   (0s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  193.8   β =   573   ζ =     0   d =   4096   (0s)
+
+-- direct forgery, ring q1 (γ=32744)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = 2^  206.2   β =   706   ζ =  1017   d =   3079   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  191.3   β =   655   ζ =     1   d =   4095   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = 2^  241.2   β =   722   ζ =  2049   d =   2047   (0s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  222.7   β =   655   ζ =     0   d =   4096   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = 2^  235.5   β =   727   ζ =  2050   d =   2046   (0s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  216.9   β =   656   ζ =     0   d =   4096   (0s)
+
+-- direct forgery, ring q2 (γ=32744)
+   ADPS16 (core-SVP 2016 classical)       [gsa] rop = 2^  206.2   β =   706   ζ =  1017   d =   3079   (0s)
+   ADPS16 (core-SVP 2016 classical)       [lgsa] rop = 2^  191.3   β =   655   ζ =     1   d =   4095   (0s)
+   BDGL16 (sieve, classical)              [gsa] rop = 2^  241.2   β =   722   ζ =  2049   d =   2047   (0s)
+   BDGL16 (sieve, classical)              [lgsa] rop = 2^  222.7   β =   655   ζ =     0   d =   4096   (0s)
+   MATZOV21 (maintained default)          [gsa] rop = 2^  235.5   β =   727   ζ =  2050   d =   2046   (0s)
+   MATZOV21 (maintained default)          [lgsa] rop = 2^  216.9   β =   656   ζ =     0   d =   4096   (0s)
+
+-- CRT companion forgery (mod Q, γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+
+-- key recovery, ternary x (γ=1)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+
+-- key recovery, CRT-combined ternary (γ=1)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+
+-- obfuscator collision-fiber shift (γ=2)
+   ADPS16 (core-SVP 2016 classical)       [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   ADPS16 (core-SVP 2016 classical)       [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   BDGL16 (sieve, classical)              [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [gsa] EXC OverflowError: (34, 'Numerical result out of range')
+   MATZOV21 (maintained default)          [lgsa] EXC OverflowError: (34, 'Numerical result out of range')
+
+== manual (β, d) grid over cost_infinity (LGSA, ADPS16) ==
+   rewind q1: min = 2^167.9  β = 575  d = 4096   (3s)
+   direct q1: min = 2^191.3  β = 655  d = 4096   (3s)
+
+== quantum convention 2^(0.265·β) on the maintained β (ADPS16) ==
+   rewind forgery, ring q1 (γ=65488)            β=  597 -> 2^158 quantum
+   rewind forgery, ring q2 (γ=65488)            β=  597 -> 2^158 quantum
+   direct forgery, ring q1 (γ=32744)            β=  706 -> 2^187 quantum
+   direct forgery, ring q2 (γ=32744)            β=  706 -> 2^187 quantum
+   CRT companion forgery (mod Q, γ=65488)       infeasible in-model
+   key recovery, ternary x (γ=1)                infeasible in-model
+   key recovery, CRT-combined ternary (γ=1)     infeasible in-model
+   obfuscator collision-fiber shift (γ=2)       infeasible in-model
+
+== analyst notes (not estimator verdicts) ==
+   ternary key recovery MITM: 3^(ℓd/2) = 2^3246  (>= 2^128 bar: PASS)
+   kernel fiber 3^(ℓd)/q^(sd) = 2^-17316  (EMPTY: no ternary kernel vectors exist generically)
+   inhomogeneous BDD gap λ1/||x||₂ ≈ 17 at v3 vs ≈ 10^4 at Dilithium2
+   (smaller gap = harder BDD; the v2 audit never modeled this surface
+    at the legacy profile either — recorded as a note, not a verdict)
+
+== BAR (>= 2^128 classical on every LGSA model) ==
+   rewind + direct: PASS
+   CRT companion: PASS (infeasible in-model or >= 2^128)

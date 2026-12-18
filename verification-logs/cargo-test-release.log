@@ -1,0 +1,69 @@
+   Compiling axum v0.8.9
+   Compiling ecyc-node v0.1.0 (/home/z/my-project/ecyc-sis/rust/crates/ecyc-node)
+    Finished `release` profile [optimized] target(s) in 22.32s
+     Running unittests src/lib.rs (target/release/build/ecyc-cycle/e20a18ebcd3eefe6/out/ecyc_cycle-e20a18ebcd3eefe6)
+
+running 6 tests
+test tests::cross_ring_witness_and_crt_companion_both_directions ... ok
+test tests::fasta_matches_reference_keygen ... ok
+test tests::aggregation_with_rogue_key_defense ... ok
+test tests::per_prime_companion_is_consistency_only_forgery_demo ... ok
+test tests::fs_challenges_are_deterministic_and_domain_separated ... ok
+test tests::sign_verify_roundtrip_both_rings ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.86s
+
+     Running unittests src/main.rs (target/release/build/ecyc-node/cc3130de2e61237c/out/ecyc_node-cc3130de2e61237c)
+
+running 7 tests
+test tests::health_returns_200_with_locked_params ... ok
+test tests::healthcheck_probe_reports_200 ... ok
+test tests::metrics_expose_and_index ... ok
+test tests::obf_compile_and_eval_endpoint ... ok
+test tests::prove_then_verify_endpoint_roundtrip ... ok
+test tests::verify_rejects_tampered_and_malformed_transcripts ... ok
+test tests::full_2cycle_roundtrip_endpoint ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.09s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-obf/d78006fdd86fced3/out/ecyc_obf-d78006fdd86fced3)
+
+running 4 tests
+test tests::kernel_is_planted_and_gate_keys_collide_on_frozen_p ... ok
+test tests::depth2_majority_policy_accepts_and_rejects ... ok
+test tests::tampered_evaluations_are_rejected ... ok
+test tests::slice_lower_bound_instantiation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.88s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-ring/1fa77098582b095f/out/ecyc_ring-1fa77098582b095f)
+
+running 7 tests
+test tests::barrett_reduction_matches_modulo ... ok
+test tests::galois_automorphisms_are_multiplicative_and_involutive ... ok
+test tests::chamber_decomposition_is_canonical_and_unique ... ok
+test tests::locked_primes_are_prime_and_structurally_sound ... ok
+test tests::psi_tables_self_verify_and_roundtrip ... ok
+test tests::sparse_ternary_path_equals_schoolbook ... ok
+test tests::ntt_mul_equals_schoolbook_both_rings_and_crt ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_cycle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_obf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_ring
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

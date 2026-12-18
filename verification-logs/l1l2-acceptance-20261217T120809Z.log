@@ -1,0 +1,27 @@
+ECyc-L1/L2 acceptance run — 20261217T120809Z
+chain: ecycl1-testnet4  genesis: ee82f856ca481431ac5b098d9d02f55894bd2c526945ff795c149c09655300ba
+
+========== PHASE H — 2-of-3 peg-out authority (fail-closed execution) ==========
+[H] PASS — 2-of-3 payout build self-test (witness shape + txid independence) | BIP-143 KAT + multisig witness asserts
+[H] PASS — peg-out intent recorded on L1 and reached finality | id=f05af029c84e3f29… amount=29289 sat
+[H] PASS — taproot payout: MuSig2 aggregate sig verifies under the output key | P2TR tb1pangau5v7cqhu4w9h… sig=e82f76296d4acfe9ef5a…
+[H] PASS — taproot payout: full key-path witness verification
+[H] PASS — taproot payout: txid is a real double-sha256 of the body | txid=a9fdea5e698f76b93b0ffd07…
+[H] PASS — taproot payout: scriptPubKey is witness-v1 P2TR (OP_1 <32B>) | spk=5120ecd1de519ec0…
+[H] FAIL — live testnet4: taproot outputs observable on the real chain | tip h166861, taproot output found in block hNone
+[H] PASS — zero-approval execution refused (fail closed) | rejected: l1 rpc mark_pegout_executed: peg-out approvals 0 < required 2 (authority quorum)
+[H] PASS — single authority approval refused (below quorum) | rejected: l1 rpc mark_pegout_executed: peg-out approvals 1 < required 2 (authority quorum)
+[H] PASS — foreign key refused at authority index 0 | rejected: l1 rpc mark_pegout_executed: peg-out approval 0: pk != registered authority pk
+[H] PASS — same member twice refused | rejected: l1 rpc mark_pegout_executed: peg-out approval: duplicate authority index 0
+[H] PASS — approval bound to a different payout refused | rejected: l1 rpc mark_pegout_executed: peg-out approval: invalid signature from authority 0
+[H] PASS — bridge approval endpoint refuses a forged pk | HTTP 400
+[H] PASS — bridge records authority approval 0/2 (not ready) | {"id": "f05af029c84e3f299a517ac9e3d7e3aa6c3180deccad21be27c3697af13e6371", "approvals": 1,
+[H] PASS — bridge reaches 2-of-3 quorum (ready) | {"id": "f05af029c84e3f299a517ac9e3d7e3aa6c3180deccad21be27c3697af13e6371", "approvals": 2,
+[H] PASS — bridge runs the 2-of-3 authority (single-key payouts disabled) | quorum=2 hot=tb1qgcxvq5xjhnsuqvvx98t53zj9g5szgxdwpyr2dy9s5f2k05lcx68slkp9q4
+[H] PASS — 2-of-3 authority executes the payout on L1 (python-signed, rust-verified) | intent f05af029c84e3f29… closed over the REAL taproot txid a9fdea5e698f…
+[H] PASS — local execution mark does NOT fork consensus (executed flag is not state-root) | tips=1 distinct, heights spread 0 block(s)
+
+========== SUMMARY ==========
+17/18 checks passed at 20261217T120809Z
+  FAILED: [H] live testnet4: taproot outputs observable on the real chain
+markdown summary: /home/z/my-project/ecyc-one/l1ops/../verification-logs/l1l2-acceptance-20261217T120809Z.md

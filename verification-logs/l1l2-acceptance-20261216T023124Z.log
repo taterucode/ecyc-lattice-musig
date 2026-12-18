@@ -1,0 +1,25 @@
+ECyc-L1/L2 acceptance run — 20261216T023124Z
+chain: ecycl1-testnet4  genesis: ee82f856ca481431ac5b098d9d02f55894bd2c526945ff795c149c09655300ba
+
+========== PHASE G — Gate 2: ladder, proof-gated upgrades, safe mode ==========
+[G] PASS — challenge-cli lists the 4-tier ladder | chain safe_mode = False  locks = []
+[G] PASS — tier-0 witness verifies offline (consensus mirror) | valid SIS witness
+[G] PASS — tier-0 solved-forgery claim pays the vault | claimant +200000 sats
+[G] PASS — tampered tier-0 witness refused | refusing to submit: row 0: A.z != 0 (mod q)
+[G] PASS — second claim on tier-0 vault rejected (nullifier/vault state) | vault marked claimed after first payout
+[G] PASS — tier-1 warmup-bkz solved and claimed (LLL sufficed) | +800000 sats
+[G] PASS — proof-gated upgrade registered with a deposit + deterministic timelock | activates_at_h=249
+[G] PASS — premature activation refused (timelock not elapsed) | upgrade status=pending
+[G] PASS — CounterProof cancels the upgrade and slashes the deposit | status=rejected slash to claimant +150000 sats
+[G] PASS — tier-3 forgery claim pays the vault AND freezes the network | safe_mode=True payout +5000000 sats
+[G] PASS — safe mode: bridge peg-outs frozen | rejected: l1 rpc submit_tx: 9e7e813dd3ad6508c363d0708385d91dc37f23fb7f9b23dd0bd01d843449a25c: safe mode: bridge peg-outs are frozen (forced exits remain open)
+[G] PASS — safe mode: new deposit registrations frozen | rejected: l1 rpc submit_tx: 1a0daa35dfcf1eafeccdf1f5e526d6b32c9666ecb72a86b358eb1d56c650ca38: safe mode: new deposits are frozen
+[G] PASS — safe mode: new L2 deposits can never settle (end-to-end block) | l2 seq stays 20 while frozen (ops queue, batches rejected)
+[G] PASS — safe mode keeps L1 transfers alive | transfer 419df977408651b1… applied
+[G] PASS — fake norm-leak witness rejected (no out-of-box acceptance) | rejected: l1 rpc submit_tx: dd22651e03f47663a57a3af347453f466155ecbe523182516c62e4c91d7508ca: signature does not verify — not a leak, just invalid
+[G] PASS — differential duel (oracle-attested divergence) locks the signer path | locks=['signer']
+[G] PASS — signer-path lock blocks new committee settlements | rejected: l1 rpc submit_tx: 7a8e9f7bcb1c4174381d53df0b0da1028efb7f14b97a671754d5f514f785337c: safe mode: new L2 batches are frozen (forced exits remain open)
+
+========== SUMMARY ==========
+17/17 checks passed at 20261216T023124Z
+markdown summary: /home/z/my-project/ecyc-one/l1ops/../verification-logs/l1l2-acceptance-20261216T023124Z.md

@@ -1,0 +1,25 @@
+[package]
+name = "lattice-musig"
+version = "5.2.0"
+edition = "2021"
+description = "LatticeMuSig (ECyc-SIS v5.2): two-round Module-SIS threshold/multisignature scheme with constant-size aggregates. Role-separated keygen (quorum seeds / fixed-key shares), synchronized batch commitments, bound-first verification, exact zero-knowledge by interval bijection."
+
+[dependencies]
+blake3.workspace = true
+
+[lib]
+name = "lattice_musig"
+path = "src/lib.rs"
+
+[[bin]]
+name = "r5_attack_driver"
+path = "src/bin/r5_attack_driver.rs"
+test = false
+doc = false
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"

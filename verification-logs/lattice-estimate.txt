@@ -1,0 +1,53 @@
+== estimator validation (self-consistency) ==
+  delta(beta) formula: ((pi*beta)^(1/beta) * beta/(2*pi*e))^(1/(2*beta))
+  [src: Alkim-Ducas-Poppelmann-Schwabe, USENIX Sec. 2016, 'core-SVP
+   hardening'; same expression as the lattice-estimator project]
+  monotone decreasing in beta: True
+  delta(50)=1.01182 ... delta(m=10752)=1.000300
+  -> the GSA model can express delta >= 1.000300; anything
+     needing a smaller delta is beyond m-dimensional BKZ (infeasible)
+
+== instance geometry (dim m = 10752, rank n = 512) ==
+
+-- forgery, one ring q1 (rewind collision ||z1-z2||inf <= 2(B-w))
+   det^(1/m) = 2.7821   lambda1(L) ~ 69.8   (gamma_inf = 65488)
+   [statistical ] delta_req = 1.0012328 -> beta = 1918, classical 2^560, quantum 2^508
+   [guaranteed  ] delta_req = 1.0009367 -> beta = 2708, classical 2^791, quantum 2^718
+
+-- forgery, one ring q1 (direct in-box ||z||inf <= B-w)
+   det^(1/m) = 2.7821   lambda1(L) ~ 69.8   (gamma_inf = 32744)
+   [statistical ] delta_req = 1.0011683 -> beta = 2053, classical 2^599, quantum 2^544
+   [guaranteed  ] delta_req = 1.0008721 -> beta = 2959, classical 2^864, quantum 2^784
+
+-- forgery, one ring q2 (rewind collision)
+   det^(1/m) = 2.7821   lambda1(L) ~ 69.8   (gamma_inf = 65488)
+   [statistical ] delta_req = 1.0012328 -> beta = 1918, classical 2^560, quantum 2^508
+   [guaranteed  ] delta_req = 1.0009367 -> beta = 2708, classical 2^791, quantum 2^718
+
+-- forgery, CRT companion (A1, A2 independent, mod Q)
+   det^(1/m) = 7.7400   lambda1(L) ~ 194.2   (gamma_inf = 65488)
+   [statistical ] delta_req = 1.0011376 -> beta = 2123, classical 2^620, quantum 2^563
+   [guaranteed  ] delta_req = 1.0008414 -> beta = 3093, classical 2^903, quantum 2^820
+
+-- key recovery, ternary x via l2 machinery (max coeff <= 1)
+   det^(1/m) = 2.7821   lambda1(L) ~ 69.8   (gamma_inf = 1)
+   [statistical ] delta_req = 1.0002007 < delta(m) = 1.000300: beyond m-dimensional BKZ (infeasible)
+   [guaranteed  ] target < det^(1/m): unreachable at any beta <= m
+
+-- key recovery, CRT-combined ternary (mod Q)
+   det^(1/m) = 7.7400   lambda1(L) ~ 194.2   (gamma_inf = 1)
+   [statistical ] delta_req = 1.0001055 < delta(m) = 1.000300: beyond m-dimensional BKZ (infeasible)
+   [guaranteed  ] target < det^(1/m): unreachable at any beta <= m
+
+-- obfuscator collision-fiber shift (max coeff <= 2)
+   det^(1/m) = 2.7821   lambda1(L) ~ 69.8   (gamma_inf = 2)
+   [statistical ] delta_req = 1.0002652 < delta(m) = 1.000300: beyond m-dimensional BKZ (infeasible)
+   [guaranteed  ] target < det^(1/m): unreachable at any beta <= m
+
+== challenge space / capacity (exact, from lgamma) ==
+  log2 |C(d=256, w=24)| = 135.36  (need >= 128)
+  capacity margin ring q1: l*d*log2(3) - s*d*log2(q) = 1169.70 bits
+  capacity margin ring q2: l*d*log2(3) - s*d*log2(q) = 1169.87 bits
+  CRT codomain capacity: -14701.95 bits (negative: no ternary kernel vector satisfies both rings simultaneously - forgery must be non-ternary)
+  meet-in-the-middle key recovery: 3^(l*d/2) = 2^8520.8
+  p_acc = (1 - 2w/(2B+1))^(l*d) = 3.791e-04 -> expected tries ~ 2638

@@ -1,0 +1,31 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["21044055b580162f.olean"],
+  "m": false,
+  "i": "6723828a95278743.ilean",
+  "c": "80e75ae73e1c53e9.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean /home/z/my-project/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /home/z/my-project/ecyc-one/lean/Ecyc/Anchor.lean -o /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Anchor.olean -i /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Anchor.ilean -c /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Anchor.c --setup /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Anchor.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["ecyc/Ecyc:extraDep", [["@ecyc:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["Ecyc.Replay transitive imports (legacy)", "945e173c5180b29f"],
+      ["Ecyc.Replay:importAllArts", "e69b649edb31dba5"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/home/z/my-project/ecyc-one/lean/Ecyc/Anchor.lean", "a2ea9c969e4b3f9d"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Ecyc.Anchor", "0b8031171f11f931"],
+  ["Package.id?: (some ecyc)", "462ec514038289e3"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "1e9d4efb8121a5d8"}

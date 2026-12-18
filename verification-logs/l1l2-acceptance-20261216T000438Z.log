@@ -1,0 +1,16 @@
+ECyc-L1/L2 acceptance run — 20261216T000438Z
+chain: ecycl1-testnet4  genesis: a0971147085cfda11f1fee5f6eb218785f9cdf9930998cc4a59b67e7f8f33f8b
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40000000 sat, battery-> 5079478 sat
+[A] PASS — 4/4 validators healthy | tips=[110, 110, 110, 110]
+[A] PASS — same genesis hash on all validators | a0971147085cfda11f1fee5f…
+[A] PASS — blocks advancing at 5s cadence | 110 -> 112
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h112 sigs=[0, 1, 2]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (112)
+[A] PASS — fresh transfer reached an L1 block | txid 5921a1c1656c14969d66…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: 5921a1c1656c14969d6605d819324766388fa770a26d22a3eef3a3ad76327a41: replay: txid 5921a1c1656c14969d6605d819324766388fa770a26d22a3eef3a
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 4923000 -> 80478; bob -> 9919522 (conflict resolved, never double-applied)

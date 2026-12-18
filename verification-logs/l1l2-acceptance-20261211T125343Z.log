@@ -1,0 +1,10 @@
+ECyc-L1/L2 acceptance run — 20261211T125343Z
+chain: ecycl1-testnet4  genesis: 9877583084d87e7097bd159fac6b81f6100f677b3302e3f9d3e8efe0935c0246
+
+========== PHASE F — Gate 1: forced exits, slashing, failover ==========
+[F] PASS — gateway exposes L2 settle-staleness advisory | staleness=0 blocks
+[F] PASS — settled L2 batch carries an account-tree merkle root | merkle=165254d20f9ded3bf502e091…
+[F] PASS — valid forced exit pays out on L1 (custody -> exiter) | alice 9449008 -> 9942631 (493623 sats, l2_seq=5)
+[F] PASS — identical forced-exit replay rejected | rejected: l1 rpc submit_tx: b9ef4af13d5ba22c07f5a75eb5113721a4f43dbda53e2efd15e6aaa94acb6757: replay: txid b9ef4af13d5ba22c07f5a75eb5113721a4f43dbda53e2efd15e6a
+[F] PASS — double forced exit rejected (nullifier) | rejected: l1 rpc submit_tx: baf792439bf8b7a7c66225dff919890b9379527048eb599494ed354d6d65e400: L2 balance already exited (nullifier spent)
+[F] PASS — tampered forced-exit proof rejected | rejected: l1 rpc submit_tx: d1726b44601ec3aa66007866c8ed815efbcdcc14ba15a75ecfc954fc58d3674e: forced-exit merkle proof does not reach the settled root

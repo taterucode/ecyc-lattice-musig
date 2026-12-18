@@ -1,0 +1,19 @@
+[package]
+name = "ecyc-node"
+version = "0.1.0"
+edition = "2021"
+description = "Production Axum HTTP node for ECyc-SIS: /health, the full 2-cycle prove-and-verify endpoint, depth-2 obfuscator compile/eval, Prometheus telemetry, and the static web demo."
+license = "MIT"
+
+[dependencies]
+ecyc-ring = { path = "../ecyc-ring" }
+ecyc-cycle = { path = "../ecyc-cycle" }
+ecyc-obf = { path = "../ecyc-obf" }
+axum = { workspace = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

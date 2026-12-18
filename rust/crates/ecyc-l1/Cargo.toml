@@ -1,0 +1,25 @@
+[package]
+name = "ecyc-l1"
+version = "1.0.0"
+edition = "2021"
+description = "ECyc-L1: the minimal post-quantum settlement layer (L1-equivalent). ECyc-SIS PoA quorum blocks, Bitcoin SPV anchoring (testnet4), peg-in/peg-out, L2 settlement registry, curve-continuation attestations. Nothing else is consensus."
+
+[dependencies]
+ecyc-ring = { path = "../ecyc-ring" }
+ecyc-sig = { path = "../ecyc-sig" }
+lattice-musig = { path = "../lattice-musig" }
+blake3.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "ecyc-l1d"
+path = "src/bin/ecyc-l1d.rs"
+
+[[bin]]
+name = "ecyc-wallet"
+path = "src/bin/ecyc-wallet.rs"
+
+[[bin]]
+name = "pawfund_seal"
+path = "src/bin/pawfund_seal.rs"

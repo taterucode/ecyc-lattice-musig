@@ -1,0 +1,15 @@
+[zeroed_pop] {"attack": "zeroed_pop", "ok": true, "detail": "zeroed z_pop rejected"}
+[wrong_pk_pop] {"attack": "wrong_pk_pop", "ok": true, "detail": "wrong key image rejected"}
+[altered_opening] {"attack": "altered_opening", "ok": true, "detail": "altered opening rejected"}
+[swapped_index] {"attack": "swapped_index", "ok": true, "detail": "index confusion rejected"}
+[ge_forgery] {"attack": "ge_forgery", "ok": true, "detail": "GE forgery rejected by bound"}
+[dkg_norm_probe] {"attack": "dkg_norm_probe", "ok": true, "detail": "max ||x_i||inf over 4 validators = 1 (SN_QUORUM=1)"}
+[m_mode_cap] {"attack": "m_mode_cap", "ok": true, "detail": "N<=2 enforced"}
+[hd_public] {"attack": "hd_public", "ok": true, "detail": "HD public derivation consistent"}
+[cross_subset] {"attack": "cross_subset", "ok": true, "detail": "P^S reconstructed from the bitmap; subsets independent"}
+[mask_range] {"attack": "mask_range", "ok": true, "detail": "mask coefs in [-320024, 320024]"}
+[coalition_subset_leak_test] {"attack": "coalition_subset_leak_test", "ok": true, "detail": "new scheme: 0 honest keys pinned from coalition view; legacy slot-pick pinned 0.9873 (must be > 0.90)"}
+[suite_replay] {"attack": "suite_replay", "ok": true, "detail": "cross-suite replay rejected (c must match the signing suite)"}
+[commit_open_mismatch] {"attack": "commit_open_mismatch", "ok": true, "detail": "T_i binds per_mask; foreign-batch opening rejected"}
+[ct_small_mul] {"attack": "ct_small_mul", "ok": true, "detail": "c·x exact for ternary x (no skipped terms)"}
+[ntt_diff] {"attack": "ntt_diff", "ok": true, "detail": "NTT == schoolbook ring_mul (4 random pairs)"}

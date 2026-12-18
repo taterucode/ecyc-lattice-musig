@@ -1,0 +1,54 @@
+# ECyc-SIS systemd unit — native production path (no Docker).
+# Verified equivalent of what the sandbox runs; hardening flags verified
+# against the node's actual syscall needs (pure Rust, no file writes,
+# no JIT, network + std only).
+#
+# Install as /etc/systemd/system/ecyc-sis.service, then:
+#   systemctl daemon-reload && systemctl enable --now ecyc-sis
+
+[Unit]
+Description=ECyc-SIS post-quantum signature node
+Documentation=file:/opt/ecyc-sis/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ecyc
+Group=ecyc
+Environment=ECYC_PORT=8080
+Environment=ECYC_WEB_DIR=/opt/ecyc-sis/web-demo
+ExecStart=/opt/ecyc-sis/ecyc-node
+ExecStartPre=/opt/ecyc-sis/ecyc-node --healthcheck
+Restart=always
+RestartSec=2
+
+# resource ceiling for the rejection-sampling signer
+LimitSTACK=16777216
+MemoryMax=1G
+CPUQuota=400%
+
+# ---- hardening: the node needs no privileges at all ----------------
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+ReadWritePaths=/var/lib/ecyc-sis
+StateDirectory=ecyc-sis
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,67 @@
+{
+  "title": "ECyc One — network health",
+  "uid": "ecyc-one",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Safe mode",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "targets": [{ "expr": "max(ecycl1_safe_mode)" }],
+      "fieldConfig": { "defaults": { "mappings": [
+        { "type": "value", "options": { "0": { "text": "OK", "color": "green" }, "1": { "text": "SAFE MODE", "color": "red" } } }
+      ]}}
+    },
+    {
+      "id": 2, "type": "stat", "title": "Reserve ratio (custody / L2 supply)",
+      "gridPos": { "h": 4, "w": 5, "x": 4, "y": 0 },
+      "targets": [{ "expr": "min(ecycl1_reserve_ratio)" }],
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
+        { "color": "red", "value": null }, { "color": "orange", "value": 1 }, { "color": "green", "value": 3 } ] } }}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Active locks",
+      "gridPos": { "h": 4, "w": 4, "x": 9, "y": 0 },
+      "targets": [{ "expr": "max(ecycl1_locks)" }]
+    },
+    {
+      "id": 4, "type": "stat", "title": "L1 height",
+      "gridPos": { "h": 4, "w": 4, "x": 13, "y": 0 },
+      "targets": [{ "expr": "max(ecycl1_height)" }]
+    },
+    {
+      "id": 5, "type": "stat", "title": "BTC anchor height",
+      "gridPos": { "h": 4, "w": 4, "x": 17, "y": 0 },
+      "targets": [{ "expr": "max(ecycl1_btc_anchor_height)" }]
+    },
+    {
+      "id": 6, "type": "stat", "title": "L2 settled seq",
+      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 0 },
+      "targets": [{ "expr": "max(ecycl1_l2_seq)" }]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "L1 custody vs L2 supply (sats)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "expr": "max(ecycl1_custody_sats)", "legendFormat": "custody" },
+        { "expr": "max(ecycl1_l2_supply_sats)", "legendFormat": "L2 supply" }
+      ]
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Validator block import rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "rate(ecycl1_blocks_total[5m])", "legendFormat": "{{job}}" }]
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "Challenge vaults claimed (cumulative)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "expr": "max(ecycl1_ladder_claimed)", "legendFormat": "vaults claimed" }]
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "Mempool per validator",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{ "expr": "ecycl1_mempool", "legendFormat": "{{job}}" }]
+    }
+  ]
+}

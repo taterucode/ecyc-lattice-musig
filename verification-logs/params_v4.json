@@ -1,0 +1,67 @@
+{
+ "B1 T-mode rewind forgery \u03b3=2(B\u2212w)=65488": {
+  "classical": 167.60000000000002,
+  "quantum": 152.10273972602744,
+  "beta": 574
+ },
+ "B2 T-mode direct forgery  \u03b3=(B\u2212w)=32744": {
+  "classical": 191.3,
+  "quantum": 173.61130136986304,
+  "beta": 655
+ },
+ "B3 M-mode extraction       \u03b3=2(B\u2212w)=65488": {
+  "classical": 167.60000000000002,
+  "quantum": 152.10273972602744,
+  "beta": 574
+ },
+ "subset_sharing": {
+  "share_norm_max": 3,
+  "partial_zi_bound": 128,
+  "subsets_registered": {
+   "validators_3of4": 4,
+   "authority_2of3": 3,
+   "committee_3of4": 4
+  },
+  "note": "subset-keyed additive sharings; \u03bc_i = 1 on every subset"
+ },
+ "abort": {
+  "per_coef_tail": 0.002105712890625,
+  "analytic_p_acc": 0.066,
+  "expected_tries": 15.15151515151515,
+  "mc_p_acc": 0.9375,
+  "verdict": "PASS"
+ },
+ "ros": {
+  "challenge_space_bits": 135.35703165035233,
+  "q_sessions": 4096,
+  "q_H": 1099511627776,
+  "advantage_bits": -83.35703165035233,
+  "margin_bits": 83.35703165035233,
+  "bar_bits": 40,
+  "verdict": "safe"
+ },
+ "crt_fiber": -41123.17345951306,
+ "smudging": {
+  "statistical_distance": 0.001466992665036675,
+  "loss_bits": 9.412922627107955
+ },
+ "k_tuple": {
+  "d_effective": 512,
+  "BDGL16": 149.76,
+  "Laarhoven_triple": 183.7056,
+  "AMSD26": 156.9792,
+  "verdict": "k-tuple/ideal bucketing does not lower the bar at d=256; budget spent on witness compression (chamber packing)"
+ },
+ "sizes": {
+  "LatticeMuSig_v4_T_or_M (N\u22644, t=3)": 9768,
+  "ecyc_sis_v3_single_signature": 9728,
+  "ecyc_v3_explicit_3x_quorum": 29184,
+  "ecyc_v3_explicit_4x_quorum": 38912,
+  "MLDSA65": 3309,
+  "Falcon512": 666,
+  "SLHDSA_128s": 7856,
+  "SPHINCS_128s": 7856,
+  "SHRINCS": 16384
+ },
+ "verdict": "ALL PASS"
+}

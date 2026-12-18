@@ -1,0 +1,5 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/build/lib LD_LIBRARY_PATH= /home/z/.elan/toolchains/leanprover--lean4---v4.14.0/bin/lean -DautoImplicit=false ././././ECycSIS/SliceLowerBound.lean -R ./././. -o ././.lake/build/lib/ECycSIS/SliceLowerBound.olean -i ././.lake/build/lib/ECycSIS/SliceLowerBound.ilean -c ././.lake/build/ir/ECycSIS/SliceLowerBound.c --json",
+   "level": "trace"}],
+ "depHash": "7022248165702791059"}

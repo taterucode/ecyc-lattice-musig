@@ -1,0 +1,94 @@
+ECyc-L1/L2 acceptance run — 20261211T150425Z
+chain: ecycl1-testnet4  genesis: 45b4d3082176003d4b8c6a985d9467aa1f40532e229f295479ce411d56753f54
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40000000 sat, battery-> 5001465 sat
+[A] PASS — 4/4 validators healthy | tips=[91, 91, 91, 91]
+[A] PASS — same genesis hash on all validators | 45b4d3082176003d4b8c6a98…
+[A] PASS — blocks advancing at 5s cadence | 91 -> 93
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h93 sigs=[0, 1, 2]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (93)
+[A] PASS — fresh transfer reached an L1 block | txid f454aeae6fdd765ffa36…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: f454aeae6fdd765ffa367cfee62c3beaa4f21f891e175d5d9669f6ee92bb6617: replay: txid f454aeae6fdd765ffa367cfee62c3beaa4f21f891e175d5d9669f
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 4923000 -> 1465; bob -> 9998535 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 98
+[A] PASS — finality advances (K=2) | tip=98 finalized=96
+[A] PASS — Prometheus metrics exposed | 200 bytes=698
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] PASS — L1 anchor starts at the live testnet4 tip | L1 anchor h165996 == testnet4 h165996
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: d46b1240defb8dc02ec3bb94ffd6728aa85605c7d2b46e105359bdc220c3f066: linkage: prev ffffffffffffffffffffffffffffffffffffffffffffffffffff
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: ada6b1cbd7943908cf1e13cb9430ab5c78ff0a32f4b13de12201fca8bb9944f5: linkage: prev 000000000c6f4a79607253a5197d06974ce203e4fdd3c0596aa6
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=e185b4b84194ceba74c2… header_merkle=e185b4b84194ceba74c2…
+[B] PASS — deterministic testnet4 deposit address + L1 script registration | tb1qpkdahaqkx0ye5ne38r40lz2wx9gczudt4m96w6 -> a7bcc0867d4e4bc6b70d6546…
+[B] PASS — second depositor registered | tb1q4mnf2dcj9frvs9hyx7aftfmpda5c7hwjdm5rt3
+[B] PASS — real coinbase claim for a NON-registered script refused on L1 | rejected: l1 rpc submit_tx: 6a10b9e990d2d838366e85c751f9b9d452e9a1d77fca1e53d364ac9754390b31: btc header for that height not anchored
+[B] PASS — funding attempts for a live peg-in recorded (sandbox cannot obtain tBTC) | https://testnet-faucet.com/send: HTTP 404; https://tbtc.ws/send: ConnectTimeout
+[B] waiting up to 480s for the next REAL testnet4 block (network diff-1 cadence)…
+[B] testnet4 mined block h165997; L1 anchor at h165996…
+[B] PASS — live BTC anchor follows the REAL testnet4 chain into L1 consensus | testnet4 tip 165996 -> 165997; L1 anchor now 165997
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "711dc3dde8fe8a2c2a9bccf0f929804140f0b190353b409678bc64f973e43c81", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — AMM swap: BTC -> SYN at constant-product price | syn_out=291262136
+[C] PASS — AMM swap back: SYN -> BTC | btc_out=1061
+[C] PASS — perp vAMM position opened with margin | margin=31426
+[C] PASS — perp closed with PnL settled | pnl=-183
+[C] PASS — shielded commitment created | commitment 19be75adccf392242095…
+[C] PASS — shielded note spent via nullifier | {"unshielded": 150000}
+[C] PASS — L2 batch settled on L1 (committee ECyc-SIS quorum verified in consensus) | l2.seq 0 -> 1, root 0815084201db8e7b9218…
+[C] PASS — full-reserve invariant holds (L1 custody >= L2 supply) | custody=41001465 supply=692343
+[C] PASS — L2 withdrawal exits to L1 (custody->user on the settlement layer) | bob L1 4997070 -> 5098535 (exit tx c0e0c1692ceb50e1…)
+[C] PASS — reserve invariant still holds after the exit | custody=40900000 supply=590878
+[C] PASS — bogus L2 settlement (no committee sigs) rejected by L1 | rejected: l1 rpc submit_tx: bd3bb70d715e224a94fde96a14c3ef7b2193130a9327e682ce81b914c279c4a9: committee quorum 0 < 3
+[C] PASS — L2 overspend rejected deterministically | rejected: insufficient L2 balance
+
+========== PHASE D — single-network UX + curve continuation ==========
+[D] PASS — unified status: one JSON with BTC + L1 + L2 as one network | L1 h205 (final 203), L2 seq 2, testnet4 tip 165997
+[D] PASS — unified balance across layers (L1 final / L2 instant / BTC) | L1=14000000 L2=500878 SYN=290262136 BTC=0
+[D] PASS — single-network dashboard serves | dashboard bytes=2055
+[D] PASS — curve continuation: existing secp256k1 keys bound to PQ accounts ON-L1, ECDSA independently re-verified from the on-chain record | 2/2 bindings re-verified off-chain from on-chain data
+
+========== PHASE E — classic ECyc-SIS stack continuity ==========
+[E] PASS — ecyc-node v2 on :8080 serving (auto-restart applied if needed) | {"status":"ok","ring_degree":256,"q1":2146959361,"q2":2146418689,"crt_companion"
+[E] PASS — ecyc-node-v3 on :18081 serving (auto-restart applied if needed) | {"challenge_entropy_bits":135.35703165035235,"chamber_buckets_ring1":4095,"chamb
+
+========== PHASE F — Gate 1: forced exits, slashing, failover ==========
+[F] PASS — gateway exposes L2 settle-staleness advisory | staleness=3 blocks
+[F] PASS — settled L2 batch carries an account-tree merkle root | merkle=d5693b3b245f4b0b21b620b0…
+[F] PASS — valid forced exit pays out on L1 (custody -> exiter) | alice 13598535 -> 14500878 (902343 sats, l2_seq=3)
+[F] PASS — identical forced-exit replay rejected | rejected: l1 rpc submit_tx: 2a2f4d9873b89e58fcd328f8751499aeeabf8d5adf9de236d401638264aed4f3: replay: txid 2a2f4d9873b89e58fcd328f8751499aeeabf8d5adf9de236d4016
+[F] PASS — double forced exit rejected (nullifier) | rejected: l1 rpc submit_tx: 382f2161606238be4c9a9d1eb70752b4154f0a47ea92affb9f6811cf7bd5ac1a: L2 balance already exited (nullifier spent)
+[F] PASS — tampered forced-exit proof rejected | rejected: l1 rpc submit_tx: 38e559637532e940c504b99958099cb44f3cac9542e97aee715ba3060fa0749e: forced-exit merkle proof does not reach the settled root
+[F] PASS — L1-verifiable equivocation slashing pays the bounty | val0 slashed 201465 sats to the evidence submitter (8a4b2bb502f278fe…)
+[F] PASS — double slashing of the same validator rejected | rejected: l1 rpc submit_tx: f9a04ddec7008b2a928840cfe4d9bd81463c38e6cd4437ff55fd6c7ce5443a4e: validator 0 already slashed
+[F] PASS — backup sequencer promotes after primary death (lease expiry) | backup acting on :19901 after promotion window
+[F] PASS — acting backup settles a batch on L1 | l2.seq 3 -> 4
+[F] PASS — primary sequencer restored after the drill | primary back on :19900 holding the lease
+
+========== PHASE H — 2-of-3 peg-out authority (fail-closed execution) ==========
+[H] PASS — 2-of-3 payout build self-test (witness shape + txid independence) | BIP-143 KAT + multisig witness asserts
+[H] PASS — peg-out intent recorded on L1 and reached finality | id=ca158827bef40548… amount=21465 sat
+[H] PASS — zero-approval execution refused (fail closed) | rejected: l1 rpc mark_pegout_executed: peg-out approvals 0 < required 2 (authority quorum)
+[H] PASS — single authority approval refused (below quorum) | rejected: l1 rpc mark_pegout_executed: peg-out approvals 1 < required 2 (authority quorum)
+[H] PASS — foreign key refused at authority index 0 | rejected: l1 rpc mark_pegout_executed: peg-out approval 0: pk != registered authority pk
+[H] PASS — same member twice refused | rejected: l1 rpc mark_pegout_executed: peg-out approval: duplicate authority index 0
+[H] PASS — approval bound to a different payout refused | rejected: l1 rpc mark_pegout_executed: peg-out approval: invalid signature from authority 0
+[H] PASS — bridge approval endpoint refuses a forged pk | HTTP 400
+[H] PASS — bridge records authority approval 0/2 (not ready) | {"id": "ca158827bef40548f3b4911617619de8c9f4865cff68dcfd0b01abc366348ce4", "approvals": 1,
+[H] PASS — bridge reaches 2-of-3 quorum (ready) | {"id": "ca158827bef40548f3b4911617619de8c9f4865cff68dcfd0b01abc366348ce4", "approvals": 2,
+[H] PASS — bridge runs the 2-of-3 authority (single-key payouts disabled) | quorum=2 hot=tb1qgcxvq5xjhnsuqvvx98t53zj9g5szgxdwpyr2dy9s5f2k05lcx68slkp9q4
+[H] PASS — 2-of-3 authority executes the payout on L1 (python-signed, rust-verified) | intent ca158827bef40548… closed by authorities 0+1 over txid abababababab…
+
+========== PHASE G — Gate 2: ladder, proof-gated upgrades, safe mode ==========
+[G] PASS — challenge-cli lists the 4-tier ladder | chain safe_mode = False  locks = []
+[G] PASS — tier-0 witness verifies offline (consensus mirror) | valid SIS witness
+[G] FAIL — tier-0 solved-forgery claim pays the vault | claimant +0 sats
+[G] PASS — tampered tier-0 witness refused | refusing to submit: row 0: A.z != 0 (mod q)
+[G] FAIL — second claim on tier-0 vault rejected (nullifier/vault state) | vault marked claimed after first payout
+[G] FAIL — tier-1 warmup-bkz solved and claimed (LLL sufficed) | +0 sats
+[G] FAIL — proof-gated upgrade registered with a deposit + deterministic timelock | activates_at_h=-

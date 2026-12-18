@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" font-family="ui-monospace,monospace">
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 z" fill="#7aa2f7"/>
+    </marker>
+  </defs>
+  <rect width="860" height="420" fill="#0b0e14"/>
+  <text x="24" y="34" fill="#d7e0ee" font-size="17" font-weight="bold">ECyc One — one network, three layers, one post-quantum spine</text>
+
+  <!-- L1 band -->
+  <rect x="24" y="150" width="812" height="120" rx="10" fill="#121826" stroke="#7aa2f7" stroke-width="1.4"/>
+  <text x="44" y="180" fill="#7aa2f7" font-size="14" font-weight="bold">ECyc-L1 — the minimal L1-equivalent (settlement)</text>
+  <text x="44" y="204" fill="#9aa7bd" font-size="12">7 tx types only: transfer · register_deposit · pegin_claim · peg_out · btc_checkpoint · settle_l2 · attest</text>
+  <text x="44" y="226" fill="#9aa7bd" font-size="12">consensus verifies ONE scheme: ECyc-SIS v3 (verify_same_ring + CRT companion, Lean-certified)</text>
+  <text x="44" y="248" fill="#9ece6a" font-size="12">quorum 3/4 · deterministic finality K=2 · BIP-94 SPV anchor verified in consensus</text>
+
+  <!-- L2 box -->
+  <rect x="24" y="60" width="500" height="70" rx="10" fill="#121826" stroke="#e0af68" stroke-width="1.4"/>
+  <text x="44" y="86" fill="#e0af68" font-size="13" font-weight="bold">L2 programmable (instant)</text>
+  <text x="44" y="108" fill="#9aa7bd" font-size="12">swaps (x·y=k) · perp vAMP · shielded commitments · transfers — committee-attested batches</text>
+  <path d="M280 130 L280 150" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="290" y="144" fill="#7aa2f7" font-size="11">settle_l2: seq, roots, full op log, 3-of-4 ECyc-SIS</text>
+
+  <!-- Bitcoin box -->
+  <rect x="552" y="60" width="284" height="70" rx="10" fill="#121826" stroke="#f7768e" stroke-width="1.4"/>
+  <text x="572" y="86" fill="#f7768e" font-size="13" font-weight="bold">Bitcoin (the existing layer 2)</text>
+  <text x="572" y="108" fill="#9aa7bd" font-size="12">real testnet4 chain · SPV-anchored into L1 · existing secp keys continue (curve continuation)</text>
+  <path d="M694 130 L694 150" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="700" y="144" fill="#7aa2f7" font-size="11">btc_checkpoint: real headers, PoW re-verified</text>
+
+  <!-- bottom invariants -->
+  <rect x="24" y="290" width="812" height="104" rx="10" fill="#10141f" stroke="#1c2433"/>
+  <text x="44" y="318" fill="#d7e0ee" font-size="13" font-weight="bold">Invariants enforced by code</text>
+  <text x="44" y="342" fill="#9ece6a" font-size="12">1. unknown tx type → "L1 is minimal by design; complex operations belong to L2"</text>
+  <text x="44" y="362" fill="#9ece6a" font-size="12">2. custody balance ≥ L2 supply (full-reserve, checked every batch)</text>
+  <text x="44" y="382" fill="#9ece6a" font-size="12">3. one txid applies exactly once, ever · nothing is final before its layer says so</text>
+</svg>

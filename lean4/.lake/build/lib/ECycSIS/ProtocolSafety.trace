@@ -1,0 +1,19 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/build/lib LD_LIBRARY_PATH= /home/z/.elan/toolchains/leanprover--lean4---v4.14.0/bin/lean -DautoImplicit=false ././././ECycSIS/ProtocolSafety.lean -R ./././. -o ././.lake/build/lib/ECycSIS/ProtocolSafety.olean -i ././.lake/build/lib/ECycSIS/ProtocolSafety.ilean -c ././.lake/build/ir/ECycSIS/ProtocolSafety.c --json",
+   "level": "trace"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:436:0: 130",
+   "level": "info"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:437:0: 160",
+   "level": "info"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:438:0: 120",
+   "level": "info"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:489:0: false",
+   "level": "info"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:492:0: true",
+   "level": "info"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:546:0: false",
+   "level": "info"},
+  {"message": "././././ECycSIS/ProtocolSafety.lean:547:0: true",
+   "level": "info"}],
+ "depHash": "18070279528951022256"}

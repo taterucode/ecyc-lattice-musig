@@ -1,0 +1,36 @@
+ECyc-L1/L2 acceptance run — 20261216T005813Z
+chain: ecycl1-testnet4  genesis: c16c174404295874422669880f4821fe79914fa69b8630461e93b6541987932f
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40000000 sat, battery-> 5082693 sat
+[A] PASS — 4/4 validators healthy | tips=[13, 13, 13, 13]
+[A] PASS — same genesis hash on all validators | c16c17440429587442266988…
+[A] PASS — blocks advancing at 5s cadence | 13 -> 15
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h15 sigs=[0, 1, 3]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (15)
+[A] PASS — fresh transfer reached an L1 block | txid 0c42d9d12c26e0e7e78b…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: 0c42d9d12c26e0e7e78bfc7094269bb90a1b0c575b26e6ddddaf318d67306417: replay: txid 0c42d9d12c26e0e7e78bfc7094269bb90a1b0c575b26e6ddddaf3
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 4923000 -> 83693; bob -> 9916307 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 21 (respawn attempts=1)
+[A] PASS — finality advances (K=2) | tip=21 finalized=19
+[A] PASS — Prometheus metrics exposed | 200 bytes=698
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] PASS — L1 anchor starts at the live testnet4 tip | L1 anchor h166662 == testnet4 h166662
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: 4c50b9b0084b839d19c6034c805d695ce707650a6cb87b225925871ea5f469e0: linkage: prev ffffffffffffffffffffffffffffffffffffffffffffffffffff
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: ce058e41051f0795689e9f9c5c0a2c4a66e0cde5877630930077986b09a82865: linkage: prev 0000000000000001023f7ebe3e255dee98c84b251d5b1f8bf800
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=8fb47c58d68871ba1ac7… header_merkle=8fb47c58d68871ba1ac7…
+[B] PASS — deterministic testnet4 deposit address + L1 script registration | tb1qpkdahaqkx0ye5ne38r40lz2wx9gczudt4m96w6 -> a7bcc0867d4e4bc6b70d6546…
+[B] PASS — second depositor registered | tb1q4mnf2dcj9frvs9hyx7aftfmpda5c7hwjdm5rt3
+[B] PASS — real coinbase claim for a NON-registered script refused on L1 | rejected: l1 rpc submit_tx: 585c8a2fe513827ca8af8641884ce73232b969bf2155eee067db731b62bd2313: btc header for that height not anchored
+[B] PASS — funding attempts for a live peg-in recorded (sandbox cannot obtain tBTC) | https://testnet-faucet.com/send: HTTP 404; https://tbtc.ws/send: ConnectTimeout
+[B] waiting up to 480s for the next REAL testnet4 block (network diff-1 cadence)…
+[B] testnet4 mined block h166663; L1 anchor at h166663…
+[B] PASS — live BTC anchor follows the REAL testnet4 chain into L1 consensus | testnet4 tip 166662 -> 166663; L1 anchor now 166663
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "25ed33885e7fe6fda138b60c4bd23fe222c2a61778077e7a08c86549abf11311", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 

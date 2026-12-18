@@ -1,0 +1,205 @@
+# ECyc One — hardened production compose (launch profile)
+
+# The full live stack on one operator host (solo-operator go-live):
+# 4 validators, L2 sequencer + backup, bridge, gateway, Caddy TLS,
+# Prometheus + Grafana. Every container: non-root, read-only rootfs
+# where the service allows it, no-new-privileges, caps dropped,
+# resource limits, internal-only networks except the public edge.
+
+# NOT executable in the build sandbox (no docker daemon): syntax
+# validated (YAML parse + service graph check) — see the runbook for
+# the pre-launch validation commands run on the production host.
+
+services:
+  val0: &val
+    image: ecyc-one:live@sha256:REPLACE_WITH_DIGEST_AT_BUILD
+    build: { context: ../.., dockerfile: deploy/launch/Dockerfile }
+    command: ["/opt/ecyc-one/ecyc-l1d", "--genesis", "/etc/ecyc-one/genesis.json",
+              "--listen", "0.0.0.0:19701", "--val-id", "0",
+              "--val-seed-file", "/run/secrets/val0_seed",
+              "--data-dir", "/var/lib/ecyc-one/val0",
+              "--peers", "val1:19702,val2:19703,val3:19704"]
+    user: "10001:10001"
+    read_only: true
+    working_dir: /var/lib/ecyc-one
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    ulimits: { stack: 33554432 }
+    tmpfs: [/tmp]
+    volumes:
+      - val0:/var/lib/ecyc-one
+      - ../genesis.json:/etc/ecyc-one/genesis.json:ro
+    secrets: [val0_seed]
+    networks: [l1-internal]
+    restart: unless-stopped
+    deploy:
+      resources: { limits: { cpus: "2", memory: 2g } }
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  val1:
+    <<: *val
+    command: ["/opt/ecyc-one/ecyc-l1d", "--genesis", "/etc/ecyc-one/genesis.json",
+              "--listen", "0.0.0.0:19702", "--val-id", "1",
+              "--val-seed-file", "/run/secrets/val1_seed",
+              "--data-dir", "/var/lib/ecyc-one/val1",
+              "--peers", "val0:19701,val2:19703,val3:19704"]
+    volumes:
+      - val1:/var/lib/ecyc-one
+      - ../genesis.json:/etc/ecyc-one/genesis.json:ro
+    secrets: [val1_seed]
+
+  val2:
+    <<: *val
+    command: ["/opt/ecyc-one/ecyc-l1d", "--genesis", "/etc/ecyc-one/genesis.json",
+              "--listen", "0.0.0.0:19703", "--val-id", "2",
+              "--val-seed-file", "/run/secrets/val2_seed",
+              "--data-dir", "/var/lib/ecyc-one/val2",
+              "--peers", "val0:19701,val1:19702,val3:19704"]
+    volumes:
+      - val2:/var/lib/ecyc-one
+      - ../genesis.json:/etc/ecyc-one/genesis.json:ro
+    secrets: [val2_seed]
+
+  val3:
+    <<: *val
+    command: ["/opt/ecyc-one/ecyc-l1d", "--genesis", "/etc/ecyc-one/genesis.json",
+              "--listen", "0.0.0.0:19704", "--val-id", "3",
+              "--val-seed-file", "/run/secrets/val3_seed",
+              "--data-dir", "/var/lib/ecyc-one/val3",
+              "--peers", "val0:19701,val1:19702,val2:19703"]
+    volumes:
+      - val3:/var/lib/ecyc-one
+      - ../genesis.json:/etc/ecyc-one/genesis.json:ro
+    secrets: [val3_seed]
+
+  l2d:
+    image: ecyc-one:live@sha256:REPLACE_WITH_DIGEST_AT_BUILD
+    user: "10001:10001"
+    working_dir: /opt/ecyc-one/l1ops
+    command: ["python3", "ecyc_l2d.py"]
+    environment:
+      ECYC_L1: "http://val0:19701"
+      ECYC_TVL_CAP_SATS: "200000000"
+    read_only: false   # l2-state.json + lease file
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - l2state:/opt/ecyc-one/l1ops/state
+      - ../../l1ops:/opt/ecyc-one/l1ops:ro
+    networks: [l1-internal]
+    restart: unless-stopped
+    deploy:
+      resources: { limits: { cpus: "2", memory: 1g } }
+
+  l2d-backup:
+    image: ecyc-one:live@sha256:REPLACE_WITH_DIGEST_AT_BUILD
+    user: "10001:10001"
+    working_dir: /opt/ecyc-one/l1ops
+    command: ["python3", "ecyc_l2d.py", "--backup"]
+    environment:
+      ECYC_L1: "http://val0:19701"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - l2state-backup:/opt/ecyc-one/l1ops/state
+      - ../../l1ops:/opt/ecyc-one/l1ops:ro
+    networks: [l1-internal]
+    restart: unless-stopped
+    deploy:
+      resources: { limits: { cpus: "1", memory: 512m } }
+
+  bridge:
+    image: ecyc-one:live@sha256:REPLACE_WITH_DIGEST_AT_BUILD
+    user: "10001:10001"
+    working_dir: /opt/ecyc-one/l1ops
+    command: ["python3", "ecyc_bridge.py"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes: ["../../l1ops:/opt/ecyc-one/l1ops:ro"]
+    networks: [l1-internal]
+    restart: unless-stopped
+
+  gateway:
+    image: ecyc-one:live@sha256:REPLACE_WITH_DIGEST_AT_BUILD
+    user: "10001:10001"
+    working_dir: /opt/ecyc-one/l1ops
+    command: ["python3", "ecyc_gateway.py"]
+    environment:
+      ECYC_L1: "http://val0:19701"
+      ECYC_TVL_CAP_SATS: "200000000"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [l1-internal, edge]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10-alpine@sha256:REPLACE_WITH_DIGEST
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: "${DOMAIN:?set DOMAIN for automatic HTTPS}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    depends_on: [gateway]
+    networks: [edge]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.4.1@sha256:REPLACE_WITH_DIGEST
+    user: "nobody"
+    command: ["--config.file=/etc/prometheus/prometheus.yml",
+              "--storage.tsdb.retention.time=30d"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prom_data:/prometheus
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [l1-internal]
+    restart: unless-stopped
+    deploy:
+      resources: { limits: { cpus: "1", memory: 1g } }
+
+  grafana:
+    image: grafana/grafana:12.1.0@sha256:REPLACE_WITH_DIGEST
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/ecyc-one.json:/var/lib/grafana/dashboards/ecyc-one.json:ro
+      - grafana_data:/var/lib/grafana
+    secrets: [grafana_admin]
+    security_opt: [no-new-privileges:true]
+    networks: [l1-internal]
+    restart: unless-stopped
+
+networks:
+  l1-internal:
+    internal: true
+  edge:
+
+volumes:
+  val0: {}
+  val1: {}
+  val2: {}
+  val3: {}
+  l2state: {}
+  l2state-backup: {}
+  caddy_data: {}
+  caddy_config: {}
+  prom_data: {}
+  grafana_data: {}
+
+secrets:
+  val0_seed: { file: ../../l1ops/keys/val0.seed }
+  val1_seed: { file: ../../l1ops/keys/val1.seed }
+  val2_seed: { file: ../../l1ops/keys/val2.seed }
+  val3_seed: { file: ../../l1ops/keys/val3.seed }
+  grafana_admin: { file: ./secrets/grafana_admin.txt }

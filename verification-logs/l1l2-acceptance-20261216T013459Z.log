@@ -1,0 +1,13 @@
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "4cc875ffb89b5ad0368094b0b54e32b8f50cff9035f7e2a45188949ad5bd9100", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — multi-source index TWAP committed (sorted samples, sum//len) | twap=50400 commit=982eed2f01b81461…
+[C] PASS — index commitment deterministic (same samples => same commit) | commit 982eed2f01b81461… == original
+[C] PASS — tampered sample list => different commit (samples are bound) | tampered twap=99999
+[C] PASS — options-MM vault deposit (shares 1:1 with cash) | vault_cash 1159057 -> 1559057
+[C] PASS — vault quotes a two-sided market (bid < ask, integer premiums) | bid=60997 ask=61003 (stress-coverable OTM strike)
+[C] PASS — call bought from the MM vault at its ask | fills=[{"counterparty": "vault", "premium": 61003, "qty": 2, "series": "C:61000:R6EX", "side": "bid"}]
+[C] PASS — call sold back to the vault at its bid (position nets to 0) | {"accepted": true, "effect": {"fills": [{"counterparty": "vault", "premium": 60997, "qty": 2, "series": "C:610
+[C] PASS — vault gamma cap: |net inventory| <= cap, remainder rests on book | inventory=10 cap=10 book_asks=3
+[C] FAIL — short sale refused when free balance < SPAN worst-case delta | no error raised

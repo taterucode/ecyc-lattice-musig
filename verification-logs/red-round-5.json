@@ -1,0 +1,46 @@
+{
+ "attacks": {
+  "zeroed_pop": {
+   "ok": true,
+   "detail": "zeroed z_pop rejected"
+  },
+  "wrong_pk_pop": {
+   "ok": true,
+   "detail": "wrong key image rejected"
+  },
+  "altered_opening": {
+   "ok": true,
+   "detail": "altered opening rejected"
+  },
+  "swapped_index": {
+   "ok": true,
+   "detail": "index confusion rejected"
+  },
+  "ge_forgery": {
+   "ok": true,
+   "detail": "GE forgery rejected by bound"
+  },
+  "dkg_norm_probe": {
+   "ok": true,
+   "detail": "max ||x_i^S||inf over 4 subsets = 4 (SN=4)"
+  },
+  "m_mode_cap": {
+   "ok": true,
+   "detail": "N<=2 enforced"
+  },
+  "hd_public": {
+   "ok": true,
+   "detail": "HD public derivation consistent"
+  },
+  "cross_subset": {
+   "ok": true,
+   "detail": "P^{0,1,2} == P^{0,1,3}"
+  },
+  "mask_range": {
+   "ok": true,
+   "detail": "mask coefs in [-320096, 320096]"
+  }
+ },
+ "fails": [],
+ "verdict": "ALL DEFENSES HOLD"
+}

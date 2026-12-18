@@ -1,0 +1,55 @@
+ECyc-L1/L2 acceptance run — 20261217T132820Z
+chain: ecycl1-testnet4  genesis: ee82f856ca481431ac5b098d9d02f55894bd2c526945ff795c149c09655300ba
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40000000 sat, battery-> 5014100 sat
+[A] PASS — 4/4 validators healthy | tips=[10, 10, 10, 10]
+[A] PASS — same genesis hash on all validators | ee82f856ca481431ac5b098d…
+[A] PASS — blocks advancing at 5s cadence | 10 -> 12
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h12 sigs=[0, 1, 2]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (12)
+[A] PASS — fresh transfer reached an L1 block | txid 14ec3732e144e52eec84…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: 14ec3732e144e52eec84f92ac085ffc024773019e9e3b2cfdf28b94f5491444e: replay: txid 14ec3732e144e52eec84f92ac085ffc024773019e9e3b2cfdf28b
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 4923000 -> 15100; bob -> 9984900 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 17 (respawn attempts=1)
+[A] PASS — finality advances (K=2) | tip=17 finalized=15
+[A] PASS — Prometheus metrics exposed | 200 bytes=699
+
+========== PHASE V — view-change: proposer killed mid-slot ==========
+[V] tip h17; next-slot round-0 proposer = val2
+[V] PASS — view_state RPC exposed (round, timeout, proposer) | height=18 round=0 view_timeout_s=2
+[V] PASS — validator val2 (next duty slot) killed | pkill rc=0; rotation reaches its slot within <= 4 heights
+[V] PASS — chain advances past the killed proposer (view change) | tip h17 -> h18
+[V] PASS — the height sealed through a view change (round > 0) | h18 round=1 proposer=val3
+[V] PASS — block carries the justifying timeout_qc for the prior round | qc (h18, r0) votes=3
+[V] PASS — view-changed proposer = (height + round) mod N != dead slot | proposer=val3 at round 1
+[V] PASS — view-changed block carries a full committee quorum | sigs=[0, 1, 3]
+[V] PASS — view-change state reset after the seal (round back to 0) | next height 19 at round 0
+[V] PASS — killed proposer val2 restored and re-synced | val2 at tip 18
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] FAIL — L1 anchor pinned to the live testnet4 chain (within follow window) | L1 anchor h166691 (genesis h166675) vs live tip h166876
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: fe4e3a2595aa06dd9b14699f1ebd0b6cb66d34a8e7d6c05e3368d5d0cfd4120f: checkpoint height 166877 not tip+1 (tip 166691)
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: 0c398695a1c8965be641b35c2b94f427a8f85535401efd2378c89534f8a52843: checkpoint height 166877 not tip+1 (tip 166691)
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=7bead36033b7fe5dbec9… header_merkle=7bead36033b7fe5dbec9…
+[B] PASS — deterministic testnet4 deposit address + L1 script registration | tb1qpkdahaqkx0ye5ne38r40lz2wx9gczudt4m96w6 -> a7bcc0867d4e4bc6b70d6546…
+[B] PASS — second depositor registered | tb1q4mnf2dcj9frvs9hyx7aftfmpda5c7hwjdm5rt3
+[B] PASS — real coinbase claim for a NON-registered script refused on L1 | rejected: l1 rpc submit_tx: 6105220f7b83454f3e493b9dd1a2719f325e697c99925ff3b501d2e2a3dc142a: btc header for that height not anchored
+[B] PASS — funding attempts for a live peg-in recorded (sandbox cannot obtain tBTC) | https://testnet-faucet.com/send: HTTP 404; https://tbtc.ws/send: ConnectTimeout
+[B] waiting up to 480s for the next REAL testnet4 block (network diff-1 cadence)…
+[B] testnet4 mined block h166877; L1 anchor at h166765…
+[B] FAIL — live BTC anchor follows the REAL testnet4 chain into L1 consensus | testnet4 tip 166876 -> 166877; L1 anchor now 166775; a literal fresh-block-follows event is recorded in the 2026-12-10 20:34Z run log (165862->165863 into L1 consensus)
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "24beb477731e539ecb10c3ad1aef96f67cf3e67a5284c36ba1f12031c25d588f", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — multi-source index TWAP committed (sorted samples, sum//len) | twap=50400 commit=982eed2f01b81461…
+[C] PASS — index commitment deterministic (same samples => same commit) | commit 982eed2f01b81461… == original
+[C] PASS — tampered sample list => different commit (samples are bound) | tampered twap=99999
+[C] FAIL — options-MM vault deposit (shares 1:1 with cash) | vault_cash 200142 -> 800284
+[C] PASS — vault quotes a two-sided market (bid < ask, integer premiums) | bid=60997 ask=61003 (stress-coverable OTM strike)
+[C] PASS — call bought from the MM vault at its ask | fills=[{"counterparty": "vault", "premium": 61003, "qty": 2, "series": "C:61000:R6EX", "side": "bid"}]
+[C] PASS — call sold back to the vault at its bid (position nets to 0) | {"accepted": true, "effect": {"fills": [{"counterparty": "vault", "premium": 60997, "qty": 2, "series": "C:610

@@ -1,0 +1,702 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=darkgray,
+    urlcolor=blue,
+    bookmarks=true,
+    bookmarksnumbered=true,
+    unicode=true
+]{hyperref}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\emergencystretch=1.5em
+\hyphenpenalty=50
+\tolerance=2000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}{Construction}
+\newtheorem{remark}{Remark}
+
+\newcommand{\musig}{LatticeMuSig}
+\newcommand{\sn}{\mathsf{sn}}
+\newcommand{\ecyc}{ECyc~One}
+\newcommand{\Rq}{R_{q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\infnorm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\twonorm}[1]{\lVert #1\rVert_2}
+\newcommand{\HighBits}{\mathsf{HighBits}}
+\newcommand{\LowBits}{\mathsf{LowBits}}
+
+\begin{document}
+
+\title{\LARGE\bfseries \musig: A Compact Two-Round Module-SIS\\ Threshold and Multisignature Scheme}
+\author{William Alubokho\thanks{Correspondence: \texttt{waa6673@nyu.edu}.}}
+\date{December 17, 2026}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+We present \musig{}, a two-round threshold and multisignature scheme based on the module short-integer-solution (Module-SIS) problem, producing a constant-size aggregate signature of 13{,}856 bytes independent of the number of signers. The design targets deployment contexts---exemplified by Bitcoin-style blockchains---in which post-quantum migration is constrained by signature size, where hash-based fallbacks such as SLH-DSA (7{,}856-byte signatures at NIST level~1) do not support non-interactive aggregation for multiple independent keys, and existing lattice multisignatures either require trapdoor infrastructure or do not compress below single-signature sizes.
+
+Three techniques drive the construction. First, verification enforces an explicit integer box bound $\infnorm{z}\le M$ \emph{before} any modular comparison, so that signatures valid under Gaussian elimination on the underdetermined linear system must additionally land in an exponentially small box: for our parameters the acceptance probability of a generic solution is $2^{-41{,}480}$. Second, mask coefficients are drawn from a symmetric closed interval whose width exceeds the secret-induced shift by exactly the challenge-norm budget~$\beta$; acceptance is then a deterministic bijection on the response domain and the statistical distance per coefficient is exactly zero, eliminating the rejection-sampling leakage that otherwise forces parameter inflation in Fiat--Shamir-with-aborts multi-party settings. Third, signing uses a synchronized walk over a pre-committed batch of $\nu$ masks with hash-derived start indices, which fixes the open--commit binding and removes the post-challenge nonce-adaptation freedom exploited by real-solving (ROS) attacks against two-round multisignatures.
+
+The soundness-critical verification conditions---the bound check, the interval bijection, the inhomogeneous extraction relation with its explicit chamber slack, nonce-leakage accountability, and the uniqueness of the bounded solution modulo the companion modulus---are formalized and proved in Lean~4 with no \texttt{sorry} and only the three standard axioms, together with a state-machine invariant for reserve custody in the application layer. We report concrete security estimates under the Core-SVP methodology (233 classical / 211 quantum bits against rewind extraction), an executable attack battery of fifteen tests (all passing), and a documented break of a preliminary distributed-key-generation variant in which a two-party coalition recovered $98.7\%$ of an honest party's key material---together with the role-separated redesign that reduces this leakage to zero by construction.
+
+The adversarial evaluation spans three fronts: a nine-target libFuzzer campaign over every attacker-facing surface of the node ($126.3$M executions, eight defects found and fixed across its stages, including a seal-context panic on malformed block-hash strings found by the Taproot target), the end-to-end acceptance battery of the settlement layer (a $106$-check book over a chain anchored to the live Bitcoin testnet, including a live kill-the-proposer view change phase ($9/9$) and peg-outs bound to witness-verified Taproot payout transactions ($18/18$), all checks passing in a single continuous run), and an independent-oracle mutation matrix (all $20$ single-rule mutants across the R1--R19 rule set rejected). As a fielded demonstration, a machine-learning-driven fundraising application (PawFund) runs a complete donation cycle on the stack---deposits, urgency-weighted allocation, a hedged shelter treasury, committee settlement under the aggregate seal, and merkle-proven exits---against the live testnet and live Bitcoin mainnet prices, sealed by a three-of-four \musig{} aggregate whose verification is the Lean-proved chamber relation running on real campaign data.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Motivation}\label{sec:motivation}
+
+Public-key infrastructures deployed today overwhelmingly rely on the difficulty of the discrete-logarithm problem on elliptic curves. A sufficiently large quantum computer solves this problem in polynomial time by Shor's algorithm, and the cryptographic community's response has produced two families of standardized replacements: module-lattice signatures (ML-DSA, FIPS~204~\cite{fips204}) and stateless hash-based signatures (SLH-DSA, FIPS~205~\cite{fips205}). For single-signer applications these standards are adequate. For \emph{multi-party} signing---quorum consensus, multisignature spending conditions, threshold recovery---the two families behave very differently, and neither is directly deployable in the settings that most need post-quantum migration.
+
+Hash-based signatures are the conservative choice: their security reduces to hash-function preimage resistance, an assumption that has withstood decades of analysis and is unaffected by quantum algorithmic progress. They also lack algebraic structure---which is precisely the property that makes them unsuitable for aggregation. A $t$-of-$n$ quorum signing under SLH-DSA must attach $t$ independent signatures; at level~1 this is at least $3\times 7{,}856 \approx 23.6$~KB for a three-signer quorum, growing linearly with $t$. Recent work oriented toward Bitcoin explicitly identifies this as the open gap: Kudinov and Nick~\cite{KN25} optimize hash-based signatures for Bitcoin's usage profile and note that compact multi-signature and threshold constructions remain unavailable in the hash-based family; a community position statement on post-quantum migration~\cite{jointstmt} likewise frames the transition around signature size in transaction outputs.
+
+Module-lattice signatures do possess the homomorphic structure that aggregation requires: the linear relation $\mathbf{A}\mathbf{x}=\mathbf{u} \bmod q$ is additive across parties, so aggregate keys and aggregate responses are well-defined. The difficulty is making the aggregation \emph{secure}. The Fiat--Shamir-with-aborts paradigm~\cite{Lyu09,Lyu12} that underlies ML-DSA derives its zero-knowledge property from rejection sampling: a signature whose response leaks information about the short secret is re-randomized until it does not. In a multi-party protocol the abort decision of one party interacts with the commitments of all others, and naively restarting leaks abort-correlated information across sessions. Prior lattice multisignatures handle this with heavy machinery: Damg{\aa}rd et al.~\cite{DOT+22} require trapdoor commitments to hide aborted transcripts (two rounds, $n$-of-$n$); the single-round scheme of Phalakarn et al.~\cite{PSH21} requires a trusted server holding the trapdoor of a shared matrix; threshold constructions such as del~Pino and Niot~\cite{dPN25} and Hermine~\cite{Hermine} run parallel instances of a fixed-base signature and rely on distributed key generation with short-share techniques. MuSig-L~\cite{BTT22} achieves concurrent security in the plain public-key model but at signature sizes comparable to concatenation. The practical question we address is whether a \emph{lightweight} two-round construction can reach constant-size aggregates with exact, checkable zero-knowledge---avoiding both trapdoors and interactive distributed key generation for the quorum case.
+
+\subsection{Our approach}\label{sec:approach}
+
+\musig{} is a Fiat--Shamir identification signature, generalized from the single-signer setting to two signing modes over the same base relation, aggregated by a signed bitmap rather than by piecewise secret redistribution. Its distinguishing choices are three, and each is driven by a concrete failure mode of naive lattice multisignature designs.
+
+\paragraph{Bound-first verification.}
+The verification equation of a Schnorr-type lattice signature checks a modular equality $\mathbf{A}\mathbf{z} - c\,\mathbf{P} \equiv 2^{15}\mathbf{R} + \mathbf{r}_{\mathrm{low}} \pmod{q_1}$ only through its high-order coefficients, called the~``chambers'' (Section~\ref{sec:construction}). The underlying linear system is underdetermined (there are $\ell=16$ unknown coefficient blocks per module row and only one equation per row), so an attacker who fixes a random valid $\mathbf{R}$ can always Gaussian-eliminate a consistent $\mathbf{z}$. What such solutions cannot do is remain \emph{short}: a generic solution vector is uniform in the residue box $[0,q_1)^\mathrm{coeff}$, and the probability that all $4096$ coefficients land in the honest box $[-M,M]$ is $((2M{+}1)/q_1)^{4096} = 2^{-41{,}480}$. \musig{} therefore checks $\infnorm{z}\le M$ as an integer inequality \emph{before} any modular arithmetic. This converts the forgery problem from linear algebra into a bounded-distance problem---the same regime as Module-SIS itself---and is the reason a verifier can accept a constant-size aggregate without trusted setup.
+
+\paragraph{Symmetric-interval exact rejection.}
+Standard Fiat--Shamir-with-aborts samples masks from a Gaussian or uniform distribution wider than the secret shift and rejects when the response falls outside a target box, leaving a residual statistical distance per signature. \musig{} instead samples each mask coefficient uniformly from the \emph{closed} interval $[-(B+\beta),+(B+\beta)]$, where $B$ is the response box and $\beta = w\cdot\sn$ is the worst-case norm contribution of the secret through the weight-$w$ challenge. For every secret-induced shift $|\delta|\le\beta$ and every response accepted into $[-B,B]$, the recovered mask $y = z-\delta$ lies inside the sampling interval: acceptance is a bijection between response values and mask values, independent of the secret. The per-coefficient statistical distance is consequently \emph{exactly} zero rather than merely small, and no abort-restart loop is needed for zero-knowledge (rejection is only a liveness mechanism; Section~\ref{sec:security-zk}). The price is throughput---the acceptance rate per mask is $p_1=(2B{+}1)/(2(B{+}\beta){+}1)\approx 0.999925$ per coefficient---which we recover by batching.
+
+\paragraph{Synchronized pre-committed mask batches.}
+Two-round Schnorr multisignatures are broken by ROS-type attacks when signers can adapt nonce commitments after seeing the other parties' commitments~\cite{DEF+19,BLL+22}. \musig{} commits, in round~1, to a \emph{batch} of $\nu$ mask images---each individually hashed, and the batch bound by a Merkle-style digest---before any party's commitments are known. Round~2 derives each signer's starting index from a hash of \emph{all} batch commitments, so no signer can choose which mask to open after seeing others' openings; the parties then walk the batch in lockstep until all simultaneously accept. The best a ROS adversary can do is grind over which masks \emph{other} parties will be forced to open (at most $\nu^N$ index combinations), which we price explicitly: for our parameters and $q_S = 2^{12}$ signing sessions, $q_H=2^{40}$ hash queries, and $N\le 4$ signers, the grinding success probability is at most $2^{-55.4}$ (Section~\ref{sec:security-ros}).
+
+\paragraph{Role separation instead of piecewise DKG.}
+An earlier variant of our own distributed key generation redistributed each member's key material across quorum subsets by hash-derived slot selection. Section~\ref{sec:dkg} documents why this was broken---a coalition of $t{-}1$ validators reconstructed $98.7\%$ of an honest member's key by intersecting the subset pieces routed to it---and describes the redesign: quorum keys are generated independently per validator from secret seeds and aggregated by a signed bitmap at verification time, so there is no piece distribution to exploit; the fixed-key (single-key) threshold mode uses additive shares with pairwise zero-sum blinding. The redesign is verified by an executable test that simulates the legacy leak (pins $98.73\%$ of coordinates) and checks the new scheme against every derivation channel available to the coalition (zero pins). In the deployed system, the redesigned scheme seals live work: the campaign receipts of Section~\ref{sec:pawfund} carry a three-of-four aggregate verified against the genesis-registered images.
+
+\subsection{Contributions}\label{sec:contributions}
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+\item \textbf{A two-round Module-SIS threshold/multisignature scheme} with constant-size aggregates (13{,}856 B at 233-bit classical Core-SVP security), signer-count-independent verification, public-key aggregation over a signer bitmap, and public deterministic child-key derivation, specified in full in Section~\ref{sec:construction}.
+\item \textbf{Bound-first bounded verification} as a lightweight soundness mechanism for underdetermined lattice verification equations, with a quantitative separation between the linear-algebra attack and the bounded-distance attack ($2^{-41{,}480}$ vs.\ the Module-SIS cost; Section~\ref{sec:security-ge}).
+\item \textbf{Exact zero-knowledge by symmetric-interval bijection}, replacing abort-driven statistical zero-knowledge with an exactly-invertible acceptance map, proved as a closed-interval theorem and machine-checked (Sections~\ref{sec:security-zk},~\ref{sec:lean}).
+\item \textbf{A role-separated key-generation redesign} for quorum signing, motivated by a documented total break of the piecewise variant that we found in our own preliminary design, with the attack and fix both executable (Section~\ref{sec:dkg}).
+\item \textbf{A Lean 4 formalization} of the verifier's soundness conditions---bound check, interval bijection, inhomogeneous two-transcript extraction with explicit slack, nonce-leak accountability, companion-modulus uniqueness, and an application-layer reserve invariant proved by induction over arbitrary transaction sequences---with zero \texttt{sorry} and only standard axioms (Section~\ref{sec:lean}).
+\item \textbf{An application integration and adversarial evaluation}: the scheme is wired as the quorum-seal mechanism of a Bitcoin-anchored settlement layer (\ecyc{}), whose consensus rules are re-verified by an independently written oracle over a live testnet-anchored chain (all $20$ single-rule mutants across the R1--R19 rule set rejected), with a 15-test executable attack battery, a nine-target fuzz campaign ($126.3$M executions over the attacker-facing surfaces, eight defects found and fixed across its stages), the $106$-check acceptance battery with its live view-change ($9/9$) and Taproot peg-out ($18/18$) phases green against the live chain, and a live campaign run sealed by the aggregate signature (Sections~\ref{sec:ecyc},~\ref{sec:implementation}).
+\end{enumerate}
+
+\subsection{Related work}\label{sec:related}
+
+\paragraph{Classical multisignatures.}
+MuSig~\cite{DEF+19} established security-preserving Schnorr multisignatures but requires three rounds or suffers ROS-style attacks in two; MuSig2~\cite{NRST20} achieves two-round concurrent security using nonce pre-commitment, which is the direct analogue of our batch commitment. FROST~\cite{KG20} provides two-round threshold Schnorr signing. These designs transfer naturally to our setting as \emph{structural} templates, while the underlying linear structure differs: elliptic-curve scalars admit no shortness constraint, so the bounded-response machinery that dominates our design has no classical counterpart.
+
+\paragraph{Lattice multisignatures and distributed signing.}
+Damg{\aa}rd, Orlandi, Takahashi, and Tibouchi~\cite{DOT+22} give two-round $n$-of-$n$ lattice multisignatures secure against abort leakage, using trapdoor commitments and proving security from Module-SIS and Module-LWE; their focus is distributed variants of Dilithium-G. MuSig-L~\cite{BTT22} attains concurrent security in the plain public-key model from Module-SIS and LWE with a single online round, at the cost of lattice-sized parameters. Alkadri, D{\"o}ttling and Pu~\cite{ADP24} construct practical distributed signing for small signer sets without trapdoor commitments, observing that concatenation of standard lattice signatures already matches multisignature sizes---the size wall that constant-size aggregation must beat. Phalakarn et al.~\cite{PSH21} reduce rounds to one at the price of a centralized trapdoor server, a trade unacceptable in permissionless settings. Synchronized aggregation (Squirrel~\cite{FSZ22}) achieves non-interactive aggregation for time-step-synchronized signers with 771~KB aggregates and 112~MB signer state, a different point in the design space.
+
+\paragraph{Lattice threshold signatures.}
+del~Pino and Niot~\cite{dPN25} give a compact threshold scheme (essentially $T$ parallel Dilithium executions, near-Dilithium size for $T\le 8$) built on short-share distributed key generation; Hermine~\cite{Hermine} extends this line with FROST-like partially non-interactive signing, identifiable aborts, and proactive security. Both target threshold signing of a \emph{single joint key} and require interactive DKG; our quorum mode instead aggregates independently generated keys at no interactive setup, covering the validator-set use case, while our fixed-key mode covers the single-key case with additive shares (Section~\ref{sec:construction}). These lines are complementary: our zero-knowledge and ROS handling differ technically (exact bijection and synchronized batches rather than trapdoor commitments or share splitting), and we regard the DKG techniques of~\cite{dPN25,Hermine} as compatible replacements for our additive-share mode when proactive security is required.
+
+\paragraph{Machine-checked cryptography.}
+Formal verification of cryptographic code typically targets implementation correctness (e.g., HACL*, Fiat-Crypto) rather than protocol soundness. Our Lean development (Section~\ref{sec:lean}) deliberately targets a middle layer: the \emph{verification conditions} that a correct implementation must enforce---bounds, bijections, extraction algebra---stated over unbounded integers and proved without Mathlib. This scoping admits complete proofs of the statements that matter for soundness while leaving protocol-level game-hopping (which would require a probability monad and random-oracle semantics) as future work; we are explicit about this boundary in Section~\ref{sec:lean-scope}.
+
+\paragraph{Bitcoin post-quantum migration.}
+Ruffing~\cite{Ruf25} proves Taproot's post-quantum security as a commitment scheme, enabling migration paths that preserve commitment semantics; Kudinov and Nick~\cite{KN25} optimize hash-based signatures for Bitcoin and identify multi-party aggregation as the gap; the December 2026 joint statement~\cite{jointstmt} commits the contributor community to drafting a post-quantum output type. \musig{} targets exactly this deployment profile: two-round quorum sealing with constant on-chain cost.
+
+Table~\ref{tab:landscape} positions \musig{} against representative prior work.
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-party post-quantum signing landscape. The~``size'' column is the on-chain artifact for a 3-party quorum (bytes, rounded); HD = public deterministic child-key derivation; DKG = interactive distributed key generation required for the mode. Core-SVP margins are classical/quantum where published or computed; n/a = not applicable or not reported or not reported by the cited source.}
+\label{tab:landscape}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{3.35cm} c c c c c}
+\toprule
+Scheme & Size & Rounds & HD & DKG & Margin (cl/qu) \\
+\midrule
+SLH-DSA-128s, $\times 3$~\cite{fips205} & 23{,}568 & 1 & n/a & no & $128$/n/a \\
+ML-DSA-65, $\times 3$~\cite{fips204} & 9{,}927 & 1 & n/a & no & $124$/n/a \\
+Damg{\aa}rd et al.~\cite{DOT+22} & $\sim$18{,}000 & 2 & n/a & no & 128/n/a \\
+MuSig-L~\cite{BTT22} & $\sim$18{,}000 & 2 & n/a & no & 128/n/a \\
+del~Pino--Niot~\cite{dPN25} ($T{=}3$) & $\sim$9{,}000 & 2 & no & yes & $\sim$128/n/a \\
+Hermine~\cite{Hermine} ($T{\le}64$) & $\sim$11{,}000 & part.-nonint. & no & yes & 128/n/a \\
+Squirrel~\cite{FSZ22} ($\rho{=}4096$) & 771{,}000 & 0 & no & no & 128/n/a \\
+\textbf{\musig{} (this work)} & \textbf{13{,}856} & \textbf{2} & \textbf{yes} & \textbf{no} & \textbf{233/211} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We caution that Table~\ref{tab:landscape} compares published headline numbers under different models (plain public-key vs.\ trusted setup vs.\ synchronized aggregation) and should be read as a design-space map, not a like-for-like benchmark; the sizes marked ``$\sim$'' are order-of-magnitude figures from the cited sources' parameter discussions rather than exact quorum instantiations.
+
+\paragraph{Technical-overview organization.}
+Section~\ref{sec:prelim} fixes notation and states the hardness assumptions and the Core-SVP methodology. Section~\ref{sec:construction} specifies the scheme. Section~\ref{sec:security} analyzes unforgeability, zero-knowledge, liveness, ROS resistance, and the DKG break. Section~\ref{sec:lean} presents the machine-checked core. Section~\ref{sec:ecyc} describes the settlement-layer application and the fielded campaign. Section~\ref{sec:implementation} reports the implementation, the fuzzing campaigns, the independent oracle, and the acceptance battery. Section~\ref{sec:limitations} states limitations and open problems. Appendices~\ref{app:params} and~\ref{app:lean} give parameter derivations and the complete Lean statement inventory with axiom dependencies.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Notation}\label{sec:notation}
+
+We write $\lambda$ for the security parameter. For an integer modulus $q$ we let $\Z_q = \Z / q\Z$ and represent residues by their balanced representative in $[-(q-1)/2, (q-1)/2]$ unless stated otherwise. For a vector or polynomial $v$ with coefficients $v_i$, the infinity norm is $\infnorm{v} = \max_i |v_i|$ and the Euclidean norm is $\twonorm{v} = (\sum_i v_i^2)^{1/2}$.
+
+Fix a power-of-two degree $d = 256$ and a prime $q_1$ with $q_1 \equiv 1 \pmod{2d}$, so that $X^d+1$ splits completely over $\Z_{q_1}$ and the negacyclic number-theoretic transform (NTT) of length $d$ (in fact $512 \mid q_1 - 1$ in our instantiation, admitting a length-512 transform for products) is available. The ring is $\Rq = \Z_{q_1}[X]/(X^d+1)$. Elements of $\Rq$ are identified with their coefficient vectors in $\Z_{q_1}^d$; module elements over $\Rq^{k}$ carry $kd$ coefficients. For a matrix $A \in \Rq^{s\times\ell}$ and column vectors $x\in\Rq^\ell$, $u\in\Rq^s$, the product $Ax$ is the usual module product.
+
+For an integer $z$ and modulus $q_1$, let $v = z \bmod q_1 \in [0, q_1)$ denote the canonical residue (a $31$-bit value at our parameters, since $2^{30} < q_1 < 2^{31}$). Define the \emph{chamber} of $z$ as the top bits of $v$: with the shipped split at $2^{15}$, write $v = 2^{15}\cdot R + r_{\mathrm{low}}$ with $r_{\mathrm{low}} = v \bmod 2^{15} \in [0, 2^{15})$, and set $\HighBits(z) = R = \lfloor v / 2^{15} \rfloor$, keeping the top $16$ bits of the $31$-bit residue; $\LowBits(z) = r_{\mathrm{low}}$ is the discarded low part. The decomposition is applied coefficient-wise to module elements, and it is exactly what the reference implementation computes (\texttt{chamber()} in the artifact: the high nibble \texttt{v >> 19} concatenated with the $4$-bit hint, equivalently $\lfloor v/2^{15}\rfloor$ over the $16$-bit value range). Chambers are what a verifier compares; the discarded low part satisfies $0 \le r_{\mathrm{low}} < 2^{15}$ and is tracked explicitly in our security analysis (the ``slack'' of Section~\ref{sec:security-unforg}). Two values with equal chambers agree on every bit above $2^{15}$ of their canonical residues: their difference is a multiple of $2^{15}$, \emph{not} of $q_1$---the chamber is a fixed-point split of the residue, not a quotient by the modulus.
+
+Hashes are modeled as random oracles. $H_1$ maps byte strings to challenge polynomials; $H_2$ maps byte strings to 32-byte digests. All hash invocations are domain-separated by a fixed \textsf{suite} string, which we treat as a global constant of the parameter set.
+
+\subsection{Hardness assumptions}\label{sec:assumptions}
+
+\begin{definition}[Module-SIS, inhomogeneous form]\label{def:msis}
+Fix $A \in \Rq^{s\times\ell}$. The \emph{homogeneous} $\mathrm{MSIS}(q,s,\ell,2\gamma)$ problem asks for a nonzero vector $v \in \Rq^{\ell}$ with $\infnorm{v} \le 2\gamma$ and $Av = 0 \bmod q_1$. The \emph{inhomogeneous} form $\mathrm{MSIS}(q,s,\ell,\gamma_\mathrm{rew}, 2^{16}; \mathbf{t})$ asks for $z^\star \in \Rq^{\ell}$ with $\infnorm{z^\star} \le \gamma_\mathrm{rew}$ such that $\infnorm{A z^\star - \mathbf{t}} \le 2^{16}$, for a target $\mathbf{t}$ obtained as $\mathbf{t} = c\,P \bmod q_1$ for a public key $P = A x$ with short $x$ and a challenge $c$.
+\end{definition}
+
+Homogeneous MSIS is the standard assumption~\cite{Lyu09,ADPS16}; the inhomogeneous form is what rewind-based forgeries actually produce, and we analyze it directly rather than reducing it to the homogeneous case with slack (this is the quantitative role of the chamber slack; see Section~\ref{sec:security-unforg}).
+
+\begin{definition}[Multi-signature EUF-CMA]\label{def:eufcma}
+The adversary controls all but one honest signer, chooses the message and the signing subset (excluding at least one honest party), and interacts concurrently with honest signers through $q_S$ signing sessions and $q_H$ random-oracle queries. The scheme is \emph{unforgeable} if it cannot output a valid aggregate signature on a message that the excluded honest party never signed.
+\end{definition}
+
+We adopt the plain public-key model: any party may register an arbitrary public key, and security must hold against rogue-key adaptations because the aggregate key is computed as a plain sum over a \emph{signed bitmap} of registered keys rather than through coefficient lists that a rogue key could adversarially offset. The bitmap is part of the signature and identifies exactly which registered keys are claimed to have signed.
+
+\subsection{Concrete security methodology}\label{sec:coresvp}
+
+We quantify security by the Core-SVP methodology~\cite{ADPS16}: the cost of the best known lattice attack is modeled as $\mathrm{CoreSVP}(\beta) = 2^{c\beta - o(\beta)}$ with $c = 0.292$ classically and $c=0.265$ quantumly, where $\beta$ is the optimal BKZ block size for the reduced basis. For a given attack instance, $\beta$ is derived from the root-Hermite factor $\delta(\beta)$ that the attack requires; we use the standard analytic fit $\log_2 \delta(\beta) \approx (\log_2 \beta)^2 / (4 \log_2 2.35\beta)$.
+
+For SIS instances with infinity-norm bound $\gamma$ in dimension $n$ over modulus $q$, the attacker optimizes over a sub-lattice of dimension $m^\star = \sqrt{n \log_2 q / \log_2 \delta(\beta)}$: only $m^\star$ of the $n$ coordinates need be reduced, and the required vector norm in the sub-lattice is $\twonorm{v} \le \sqrt{m^\star}\,\cdot\gamma$ (converting from $\infnorm{}$ to $\twonorm{}$ in the worst case). We calibrate the constant in the $\infnorm{}\to\twonorm{}$ conversion ($c = 4.15$) by requiring the estimator to reproduce two published anchor points within $0.1$ bits; this is the ``$s=3$ audit anchors'' calibration of Appendix~\ref{app:params}. Core-SVP is an attack-cost lower bound of the \emph{known} attack surface; we do not claim it bounds undiscovered algorithms, and Section~\ref{sec:limitations} discusses the margin policy this motivates.
+
+\subsection{The ROS problem and two-round signing}\label{sec:ros-prelim}
+
+In concurrent multi-party Schnorr-type signing, a malicious coalition opens many sessions, obtains honest parties' first-round commitments $R_i$, and then assigns challenges so that the honest nonces satisfy a linear system the coalition can solve---freeing it to forge. This is the ROS problem, solved in polynomial time for dimension $\ell > \log p$ by Benhamouda et al.~\cite{BLL+22}, which breaks (among others) the two-round version of MuSig~\cite{BLL+22,DEF+19}. The known defenses are: pre-commitment to nonces before binding them (MuSig2~\cite{NRST20}), deterministic nonce derivation from the transcript, or limiting concurrency. Our construction uses a committed-batch walk with transcript-derived indices (Section~\ref{sec:construction}), which is structurally the MuSig2 defense transported to the lattice setting: the pre-commitment material is a batch of $\nu$ masks rather than a single nonce, and the extra index space is priced explicitly in Section~\ref{sec:security-ros}.
+
+\section{The \musig{} Construction}\label{sec:construction}
+
+\subsection{Parameters}\label{sec:params}
+
+Table~\ref{tab:params} fixes the parameter set. The choices are interdependent: $q_1$ must be prime with $512 \mid q_1 - 1$ (NTT support) and large enough that the two-transcript extraction norm $2M = 1{,}920{,}000 < q_1/2$ (no wraparound in the extraction step, and the verifier's bound eliminates wraparound hints); $\ell$ and $s$ are set so that the extraction instance has 233-bit classical Core-SVP cost with a 30-bit engineering margin above 128 bits; $w$ and $\nu$ balance the challenge-space size against the synchronized-walk acceptance probability.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters of \musig{}. The companion modulus $q_2$ is used only in the uniqueness argument of Section~\ref{sec:security-ge} (the product $q_1 q_2$ exceeds the response diameter, so the bounded solution is unique as an integer, not merely modulo $q_1$).}
+\label{tab:params}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l l l}
+\toprule
+Symbol & Value & Role \\
+\midrule
+$d$ & $256$ & ring degree ($X^d+1$, power of two) \\
+$q_1$ & $2{,}146{,}959{,}361$ & primary modulus, prime, $512 \mid q_1{-}1$ \\
+$q_2$ & $2{,}146{,}418{,}689$ & companion modulus (uniqueness only) \\
+$s$ & $6$ & module height of $A$ and of images \\
+$\ell$ & $16$ & secret/mask width \\
+$w$ & $24$ & challenge weight ($|\mathcal{C}| = 2^{135.36}$) \\
+$B$ & $320{,}000$ & response box $\infnorm{z}\le B$ per signer \\
+$M = 3B$ & $960{,}000$ & verifier bound, $M = t\,B$ at quorum $t{=}3$ \\
+$\beta_q$ & $24$ & quorum secret-norm budget ($w\cdot 1$) \\
+$\beta_f$ & $120$ & fixed-key budget $w\cdot(t\,\mathrm{sn}{+}D_\mathrm{hd})$, $t{=}3$ \\
+$\nu$ & $128$ / $512$ & committed masks per session (quorum / fixed-key) \\
+$N_\mathrm{max}$ & $4$ & registry size (max registered signers) \\
+$t$ & $3$ & active quorum signers per aggregate ($M = t\,B$) \\
+\midrule
+\multicolumn{2}{l}{Aggregate size} & $13{,}856$ B ($z$ $10{,}752$; $R$ $3{,}072$; sid $32$) \\
+\multicolumn{2}{l}{Core-SVP (extraction, $\gamma_\mathrm{rew}{=}2M$)} & $233$ classical / $211$ quantum \\
+\multicolumn{2}{l}{Core-SVP (direct forgery, $\gamma{=}M$)} & $258$ classical / $234$ quantum \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{System setup and matrix expansion}\label{sec:setup}
+
+Setup takes an epoch string $\mathsf{epoch}$ and expands $A \in \Rq^{s\times\ell}$ from $(\textsf{suite}, \textsf{mode}, \mathsf{epoch})$ using a cryptographic XOF (BLAKE3 in the reference implementation). Each \emph{mode} (quorum, fixed-key) expands a fresh matrix, so precomputation against one mode does not transfer. All subsequent hash calls prepend \textsf{suite} and the mode; transcripts of different suites are therefore domain-separated by construction, and a negative test in the battery verifies that a v5.1-suite transcript fails verification under v5.2.
+
+\subsection{Key generation by role}\label{sec:keygen}
+
+\musig{} separates the two deployment roles that a naive design would conflate, giving each a dedicated key-generation path. The separation is not cosmetic: Section~\ref{sec:dkg} shows that the interaction between the two roles was the root cause of a total break in a preliminary design.
+
+\begin{construction}[Quorum keys]\label{con:quorum-keys}
+Each validator $i$ samples a secret seed $\sigma_i$ from full-entropy randomness (never from public material), expands a ternary secret $x_i \in \{-1,0,+1\}^{\ell\times d}$ from $(\textsf{suite}, i, \sigma_i)$, and publishes $P_i = A x_i \bmod q_1$ as its \emph{registered image} together with a proof of possession. The ternary bound gives $\infnorm{x_i} = \mathrm{sn} = 1$ and hence a secret-norm budget $\beta_q = w\cdot\mathrm{sn} = 24$.
+\end{construction}
+
+\begin{construction}[Fixed-key shares]\label{con:fixed-keys}
+For a single joint key held by $t$ parties, each party $i$ samples a short share $x^{(i)}$ with $\infnorm{x^{(i)}} \le \mathrm{sn}$ and pairwise blinding masks $\rho_{ij} \in \Z$ for $j \ne i$; party $i$ publishes the masked image share $P^{(i)} = A(x^{(i)} + \sum_{j>i}\rho_{ij} - \sum_{j<i}\rho_{ij}) \bmod q_1$. The joint key is $P = \sum_i P^{(i)} \bmod q_1$, and the mask terms cancel in the aggregate because each $\rho_{ij}$ appears with $+$ from $i$ and $-$ from $j$. Each party stores its unblinded share; blinding is re-randomized at each signing session. The budget prices the worst honest signing flow exactly. Each of the $t$ parties contributes a share of norm at most $\mathrm{sn}$, so the summed shares reconstruct a joint secret of norm up to $t\cdot\mathrm{sn} = 3$; party $t$'s \emph{residual share} (the piece derived last, as the target joint secret minus the sum of the others') then carries the full $\|x^{(t)}\|_\infty \le t\cdot\mathrm{sn} = 3$ by itself, and the per-party response check $\infnorm{z_i} \le B$ of Section~\ref{sec:signing} is what bounds it. Adding the HD-derivation depth $D_\mathrm{hd}$ (each level adds at most $1$), the fixed-key budget is $\beta_f = w\,(t\cdot\mathrm{sn} + D_\mathrm{hd})$ with the derivation depth capped at $D_\mathrm{hd}\le 2$, giving $\beta_f = 24\cdot(3+2) = 120$. Table~\ref{tab:params} and Table~\ref{tab:acceptance} price the same $\beta_f = 120$.
+\end{construction}
+
+\paragraph{Public child-key derivation.}
+For a tag (e.g., a chain-code path element), derive $\Delta x = \mathrm{ternary}(H_2(\textsf{suite}, P, \textsf{tag})) \in \{-1,0,+1\}^{\ell\times d}$ and $P' = P + A\,\Delta x \bmod q_1$. The derivation is public and deterministic, mirroring non-hardened derivation in hierarchical-deterministic wallets: anyone can derive children of a known parent, while signing under a child requires the parent secret plus the (public) derivation path. The cost is charged in the secret-norm budget---each derivation adds at most $1$ to the secret norm, so depth-$D_\mathrm{hd}$ children keep budget $\beta_f$---and the fixed-key acceptance parameters of Table~\ref{tab:acceptance} account for it.
+
+\paragraph{Aggregation.}
+A signature carries a bitmap $\mathsf{bm}$ over the registry. Verification uses $P^{\mathsf{bm}} = \sum_{i \in \mathsf{bm}} P_i \bmod q_1$ (quorum mode) or the fixed-key $P$ (fixed-key mode). The registry is capped at $N_\mathrm{max} = 4$ registered keys, while a \emph{signing aggregate} draws its active signers from the registry; quorum signing uses $t = 3$ of them, and the cap on concurrent signers per aggregate is enforced by an executable check. This is the deployment target (small validator sets, custody quorums); Section~\ref{sec:limitations} discusses the regime beyond.
+
+\subsection{Signing}\label{sec:signing}
+
+A signing session for message $m$ under aggregate key $P$ proceeds in two rounds. Write $\beta \in \{24, 120\}$ for the mode's budget.
+
+\paragraph{Round 1 (batch commitment).}
+Signer $i$ draws $\nu$ masks $y^{(1)},\dots,y^{(\nu)} \in \Z^{\ell\times d}$, each coefficient sampled uniformly from the closed integer interval $[-(B+\beta), +(B+\beta)]$ by rejection on a 32-bit draw (uniformity is exact; the sampler rejects draws $\ge \lfloor 2^{32}/W\rfloor W$ for the interval width $W = 2(B{+}\beta){+}1$, eliminating modulo bias). It computes the images $I^{(k)}_i = A\,y^{(k)}_i \bmod q_1$ --- \emph{as full integers}: the implementation computes $A\,y^{(k)}_i$ over $\Z$ before reduction, and the opened image at round 2 is the reduced value. Per-mask commitments are $T_{i,k} = H_2(\textsf{suite}, \mathsf{sid}, i, k, I^{(k)}_i)$, and the batch commitment is
+$T_i = H_2(\textsf{suite}, \mathsf{sid}, i, T_{i,1},\dots,T_{i,\nu})$.
+The signer broadcasts $T_i$ only.
+
+\paragraph{Synchronization barrier.}
+The session identifier $\mathsf{sid} = H_2(\textsf{suite}, P, m, \mathsf{bm}, \text{list of } T_i)$ is fixed once all batch commitments are visible. Each signer derives its start index $k_i = H_2(\textsf{suite}, \mathsf{sid}, i) \bmod \nu$. No party can choose or postpone its index after learning others' commitments: the index is a deterministic hash of transcript-bound material.
+
+\paragraph{Round 2 (synchronized walk).}
+For $r = 0, 1, \dots, \nu - 1$ simultaneously at all signers: signer $i$ opens $I_i^{(k)}$ with $k = k_i + r \bmod \nu$ (and proves it by the pre-image $T_{i,k}$, checked against $T_i$ by the aggregator---an opening inconsistent with the batch commitment aborts the session). The aggregator collects all opened images, computes $R^{(r)} = \HighBits(\sum_i I_i^{(k_i+r)})$, derives the challenge $c = H_1(\textsf{suite}, P, R^{(r)}, \mathsf{sid}, m)$, and broadcasts $(R^{(r)}, c)$.
+
+Each signer computes its response $z_i = y^{(k)} + c\,x_i$ \emph{as an exact integer} (the implementation's ring arithmetic is constant-time and exact in $i128$; Section~\ref{sec:implementation}) and tests $\infnorm{z_i} \le B$. If the test fails, the signer broadcasts \textsf{next} and all parties advance $r$ by one. If all signers accept at the same $r$, the aggregate response is $z = \sum_i z_i$ (over $\Z$; no modular reduction happens to $z$---it is the integer sum of bounded values, $\infnorm{z} \le t\,B = M$ at the active quorum size $t = 3$; the registry cap $N_\mathrm{max} = 4$ counts registered keys, not concurrent signers, and $t\,B = 960{,}000$ is what the bound of Table~\ref{tab:params} prices), and the signature is $\sigma = (\mathsf{sid}, \mathsf{bm}, R, z)$.
+
+\begin{remark}[Abort semantics]
+Rejection here is a \emph{liveness} mechanism---the walk advances through the committed batch until all parties simultaneously accept---and not a zero-knowledge mechanism. This is the structural difference from Fiat--Shamir-with-aborts, where rejection restores the response distribution's independence from the secret. In \musig{} that independence is exact by the interval construction (Lemma~\ref{lem:bijection}), so a rejected mask need not be regenerated or re-randomized; the parties simply use the next committed mask. An aborting signer reveals only which $r$ failed, and this is independent of the secret by the same bijection argument applied per-coefficient.
+\end{remark}
+
+\subsection{Verification}\label{sec:verification}
+
+Verification of a signature $\sigma = (\mathsf{sid},\ \mathsf{bm},\ R,\ z)$ against the aggregate key recomputes the challenge $c$ from the transcript and then performs exactly two checks, in the following strict order:
+\begin{enumerate}[leftmargin=1.8em, itemsep=1pt]
+\item \textbf{Bound:} $\infnorm{z} \le M$ --- as an integer comparison on the decoded $z$, before any modular arithmetic.
+\item \textbf{Chambers:} $\HighBits(A z - c\,P^{\mathsf{bm}}) = R$ --- coefficient-wise equality of the top-of-residue chamber decomposition (Section~\ref{sec:notation}).
+\end{enumerate}
+The order matters: the bound converts the chamber equation from a modular statement with $2^{15}$ low-bit slack into a bounded-distance statement. We expand on this in Section~\ref{sec:security-ge}; the executable verifier's type encodes the order (the bound check cannot be skipped, and a test witness with $|z| = q_1 - 1$ is rejected).
+
+\subsection{Signature encoding}\label{sec:encoding}
+
+The response $z$ carries $\ell d = 4096$ signed coefficients bounded by $M < 2^{20}$, packed at 21 bits: $4096 \times 21/8 = 10{,}752$ bytes. The chamber vector $R$ carries $s\,d = 1536$ values in $[0,2^{16})$\footnote{Each chamber is the top $16$ bits of a $31$-bit canonical residue (Section~\ref{sec:notation}); the shipped encoding therefore reserves $16$ bits per value: $1536\times 2 = 3{,}072$ bytes.}, and $\mathsf{sid}$ is 32 bytes: $13{,}856$ bytes total, plus the 1-byte bitmap (which fits in encoding slack). Verification cost is one matrix--vector product $Az$ ($s\ell = 96$ ring products, NTT-accelerated), one product $c\,P$, and the decomposition---linear in the parameter set and independent of $N$.
+
+\section{Security Analysis}\label{sec:security}
+
+\subsection{Unforgeability by rewind extraction}\label{sec:security-unforg}
+
+\begin{theorem}[Rewind extraction]\label{thm:extract}
+Fix a signer set $\mathsf{bm}$ with aggregate key $P^{\mathsf{bm}}$. Suppose an adversary forges a valid signature $(\mathsf{sid},\mathsf{bm},R,z)$ on $m$ under $P^{\mathsf{bm}}$ with the excluded honest party never having signed $m$. Then in the random-oracle model, a rewinding adversary that replays the forgery with a second challenge $c' \ne c$ on the same $(\mathsf{sid},\mathsf{bm},R)$ solves the inhomogeneous Module-SIS instance of Definition~\ref{def:msis} with parameters $(q_1, s, \ell)$, target $\mathbf{t} = (c-c')\,P^{\mathsf{bm}}$, bound $\gamma_\mathrm{rew} = 2M = 1{,}920{,}000$ on the response difference, and low-part slack $2^{15}$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Two accepting transcripts $(R, z, c)$ and $(R, z', c')$ share the chamber vector $R$, so
+\[
+\HighBits(A z - c P^{\mathsf{bm}}) = \HighBits(A z' - c' P^{\mathsf{bm}}) = R.
+\]
+Write $A z - cP^{\mathsf{bm}} \equiv q_1 h + 2^{15} R + r$ and $A z' - c'P^{\mathsf{bm}} \equiv q_1 h' + 2^{15} R + r' \pmod{q_1}$, where $h, h'$ are the quotients by $q_1$ of the canonical residues and $r, r'$ are the low parts with $0 \le r, r' < 2^{15}$ (the chamber decomposition of Section~\ref{sec:notation}: equal chambers force the canonical residues to agree on every bit above $2^{15}$). Subtracting and reducing modulo $q_1$ (the $q_1 h$ terms vanish),
+\[
+A(z - z') - (c - c')P^{\mathsf{bm}} \equiv r - r' \pmod{q_1}, \qquad \infnorm{z-z'} \le \infnorm{z}+\infnorm{z'} \le 2M,
+\]
+with $\infnorm{r - r'} < 2^{15}$ exactly because equal chambers leave only the low $15$ bits free. Setting $z^\star = z - z'$ and $\mathbf{t} = (c-c')P^{\mathsf{bm}}$ gives the inhomogeneous instance. The chamber slack is not discarded: the solved vector satisfies $\infnorm{A z^\star - \mathbf{t}} \le 2^{15}$, and the machine-checked form (Section~\ref{sec:lean}) states the relation with $r, r'$ explicit. The Forking Lemma supplies the second transcript with probability related to the forgery advantage by the standard argument, losing a factor polynomial in $q_H$.
+\end{proof}
+
+\begin{corollary}[Concrete security]\label{cor:concrete}
+Pricing the extraction instance of Theorem~\ref{thm:extract} under the Core-SVP methodology of Section~\ref{sec:coresvp} (sub-lattice dimension $m^\star$, $\infnorm{}\to\twonorm{}$ conversion at the calibrated constant), forgery costs at least $2^{233.1}$ classical / $2^{211.5}$ quantum operations at $\gamma_\mathrm{rew} = 1{,}920{,}000$ (BKZ blocksize $\beta = 798$). After deducting a $30$-bit engineering margin (Section~\ref{sec:limitations}), the margin over 128 bits is $203.1$ bits classical.
+\end{corollary}
+
+The direct-forgery path (find $z$ with $\infnorm{z}\le M$ and correct chambers from scratch, without the honest party) prices at $\gamma = M$: $2^{258.4}$ classical / $2^{234.5}$ quantum, dominated by the rewind path.
+
+\subsection{Resistance to linear-algebra forgery}\label{sec:security-ge}
+
+The chamber equation alone is weak: fixing any $R$ and any target low part makes $A z - c P \equiv 2^{15} R + r \pmod {q_1}$ an underdetermined system ($\ell = 16$ unknown blocks per row of $s$ equations per row), and an attacker can Gaussian-eliminate a consistent $z \bmod q_1$ in polynomial time. The bound check defeats this because the eliminated solution is effectively uniform in the residue box:
+
+\begin{lemma}[Generic-solution rejection]\label{lem:ge}
+Let $z^\star$ be a solution of the chamber equation obtained by linear algebra over $\Z_{q_1}$ with coefficients independent of the honest transcript, treated as uniform over $[0, q_1)^{4096}$. Then
+\[
+\Pr\big[\infnorm{z^\star} \le M\big] \;=\; \left(\frac{2M+1}{q_1}\right)^{4096} \;=\; 2^{-41{,}480}.
+\]
+\end{lemma}
+
+\begin{proof}
+Each of the $4096 = \ell d$ coefficients independently lands in $[-M,M] \cap [0,q_1)$ with probability $(2M{+}1)/q_1 = 1{,}920{,}001/2{,}146{,}959{,}361 \approx 2^{-10.127}$; the exponent is $4096 \times 10.127 = 41{,}480$~bits\footnote{Numerically $-41{,}480.08$; see Appendix~\ref{app:params} for the exact arithmetic and the script that recomputes it.}.
+\end{proof}
+
+Lemma~\ref{lem:ge} is the reason the bound check precedes the chamber check. It also disciplines the design: \emph{any} implementation that checks chambers first, or that accepts a modularly-reduced $z$, re-opens the linear-algebra attack. The battery includes a test that a $z \equiv q_1 - 1$ witness is rejected by the shipped verifier (the bound is exceeded before any modular comparison is attempted).
+
+\paragraph{Companion-modulus uniqueness.}
+The bounded solution is unique as an integer, which strengthens Lemma~\ref{lem:ge} from a per-coefficient statement to a whole-transcript statement. Any two valid integer responses for the same transcript differ by at most $2M$ in the infinity norm. Because the product $q_1 q_2$ exceeds $2M$ by a factor of $2.4\times 10^{12}$, the companion fiber of the CRT---the set of solutions differing by a nonzero multiple of $q_1$---contains no bounded vector. The bounded solution is thus unique as an integer, and not merely modulo $q_1$. The machine-checked statement (Section~\ref{sec:lean}) proves emptiness for the shipped parameters and includes a parameter regime where emptiness \emph{fails}, as an anti-vacuity witness.
+
+\subsection{Exact zero-knowledge by interval bijection}\label{sec:security-zk}
+
+\begin{lemma}[Interval bijection, exact ZK]\label{lem:bijection}
+Fix the box $B$ and budget $\beta$. Sample $y$ uniformly from the closed interval $\mathcal{Y} = [-(B+\beta), +(B+\beta)]$. For any secret shift $\delta$ with $|\delta| \le \beta$, the response $z = y + \delta$ is accepted iff $z \in \mathcal{B} = [-B, B]$, and the map $y \mapsto z$ is a bijection from $\mathcal{Y}$ to $\mathcal{Y}$ whose restriction to the preimage of $\mathcal{B}$ is measure-preserving: for every $z \in \mathcal{B}$, the unique mask $y = z - \delta$ lies in $\mathcal{Y}$. Consequently the distribution of an accepted $z$ is uniform on $\mathcal{B}$, independent of $\delta$.
+\end{lemma}
+
+\begin{proof}
+Closed under translation: $z \in [-B,B]$ and $|\delta|\le\beta$ give $y = z-\delta \in [-(B{+}\beta), (B{+}\beta)] = \mathcal{Y}$. Conversely every $y\in\mathcal{Y}$ with $y + \delta \in \mathcal{B}$ satisfies the acceptance test. The map is a translation, hence a bijection on $\Z$; both intervals are finite sets of consecutive integers, so the restriction is a bijection between them and preserves the uniform measure. Independence of $\delta$ follows because the image measure on $\mathcal{B}$ is uniform regardless of which $\delta$ translated it there.
+\end{proof}
+
+The per-coefficient statistical distance between the accepted-response distribution of any two secrets is therefore exactly $0$---not $\epsilon$-bounded, $0$. This is what removes the abort-leakage concern that drives trapdoor commitments in~\cite{DOT+22}: the accept/reject bit is itself a deterministic function of $(y,\delta)$ whose distribution is $\delta$-invariant, so even the \emph{pattern} of aborts across a batch leaks nothing. The cost is a liveness rate rather than a security rate: per-coefficient acceptance is $p_1 = (2B{+}1)/(2(B{+}\beta){+}1)$, and Table~\ref{tab:acceptance} computes the session cascade.
+
+\subsection{Liveness: the synchronized acceptance cascade}\label{sec:acceptance}
+
+A mask is usable when the signer's full response vector passes the box test: $p_\mathrm{party} = p_1^{\ell d}$. A synchronized step succeeds when all $N$ signers pass simultaneously: $p_\mathrm{step} = p_\mathrm{party}^N$. A session completes when at least one of the $\nu$ steps succeeds:
+\[
+p_\mathrm{session} = 1 - (1 - p_\mathrm{step})^{\nu}.
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Acceptance cascade, exact values (recomputed independently in Appendix~\ref{app:params}).}
+\label{tab:acceptance}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l l l}
+\toprule
+Quantity & Quorum ($\beta{=}24$, $N{=}3$) & Fixed-key ($\beta{=}120$, $N{=}3$) \\
+\midrule
+$p_1$ (per-coefficient) & $0.999925006$ & $0.999625141$ \\
+$p_\mathrm{party}$ (per-mask) & $0.735512$ & $0.215303$ \\
+$p_\mathrm{step}$ (3 signers) & $0.397896$ & $0.009980$ \\
+$\nu$ (committed masks) & $128$ & $512$ \\
+$p_\mathrm{session}$ & $1 - 6.3\times 10^{-29}$ & $0.994118$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The fixed-key mode requires $\nu = 512$ masks to reach $p_\mathrm{session} = 0.994$; at $\nu = 128$ it would stall at $0.723$. We report the mode-split honestly rather than silently inflating $\beta$; the committed batch is precomputable offline, so the memory cost ($\nu \times \ell d$ coefficients per party) is the price of the larger fixed-key budget.
+
+\subsection{ROS and index-grinding resistance}\label{sec:security-ros}
+
+The synchronized walk removes the attacker's freedom to \emph{adapt} honest commitments (they are fixed in round 1), but an attacker who is itself a signer retains the freedom to choose \emph{which of its own masks} to propose and, more subtly, to influence the derived start indices by grinding its own batch commitments $T_i$. We price the residual surface as follows. The start indices $(k_1,\dots,k_N)$ are functions of $\mathsf{sid}$, which includes every $T_i$; an attacker grinding its $T_i$ over $q_H$ hash queries can steer the index tuple toward favorable collisions. The total number of index tuples a session can exhibit is at most $\nu^N$ (per session), and with $q_S$ concurrent sessions the ROS-type advantage is bounded by
+\[
+\mathrm{Adv} \;\le\; \frac{q_S\,\nu^N\, q_H}{|\mathcal{C}|} \;+\; \frac{(q_S\,\nu^N)^2}{2^{256}},
+\]
+modeling the linear-system solving over challenge space $|\mathcal{C}| = 2^{135.36}$ and a collision bound on session identifiers. For $(q_S, q_H) = (2^{12}, 2^{40})$ and $N = 4$: $\log_2 \mathrm{Adv} \le -55.4$ bits. The two-of-three peg-out quorum with $N=3$ prices at $62.4$ bits. Both clear a 40-bit engineering floor with margin, and Appendix~\ref{app:params} recomputes both from scratch.
+
+We emphasize what this bound does \emph{not} cover: it is an upper bound on grinding the \emph{index} space, not a proof that no ROS-style algorithm exploits richer structure. The polynomial-time ROS algorithm of~\cite{BLL+22} operates on the algebraic relation between committed nonces and challenges; in \musig{} the honest parties' openings are pinned by pre-committed batches (the structural MuSig2 defense~\cite{NRST20}), and the challenge is derived from the aggregate chamber vector, which a single malicious party does not fully control (it depends on all parties' opened images). A complete ROS-free proof in the multisession algebraic model is future work (Section~\ref{sec:limitations}).
+
+\subsection{The DKG break and the role-separated redesign}\label{sec:dkg}
+
+We document a break of our own preliminary design, both because it motivated a structural change and because the attack pattern---interaction between role-key generation paths---is general.
+
+\paragraph{The legacy construction.}
+The preliminary distributed key generation distributed each validator's key across committee subsets: for each quorum subset $S$ (say, each 3-subset of 4 validators), a hash-derived function split each member's coordinates into $t$ slots, with the member's coordinate placed in one slot per subset and zero elsewhere. The intent was that no subset share alone reveals a coordinate. A coalition $\mathcal{C}$ of $t{-}1 = 2$ validators receives, for each subset $S$ that intersects both $\mathcal{C}$ and the honest member $h$, the pieces routed to coalition members. Per subset, a coordinate of $h$ lands in a coalition-visible slot with probability $2/3$; across the four 3-subsets the leak is the union over per-subset leaks. Because the slot choices are hash-independent across subsets, the union is
+\[
+\Pr[\text{coordinate leaked}] \;=\; 1 - (1/3)^4 \;=\; \frac{80}{81} \;\approx\; 98.77\%,
+\]
+and the executable simulation of the legacy scheme (Section~\ref{sec:implementation}) measures $98.73\%$ of coordinates pinned over the actual hash calls, agreeing with the union bound within sampling noise. Compounding this, the legacy member keys were derived from the \emph{public} epoch seed, so the leak was universal---a coalition recovered not just a member's subset view but the member's key itself.\footnote{The union over four subsets each leaking with probability $2/3$ is $1-(1-2/3)^4 = 80/81$; the executable measurement is the ground truth we report.}
+
+\paragraph{The redesign.}
+Section~\ref{sec:keygen} replaces piece distribution with role separation: quorum keys are generated independently (Construction~\ref{con:quorum-keys}), so an honest validator's key is information-theoretically unreachable from any coalition's view---the coalition's inputs (its own seeds, the public epoch, all registered images) are statistically independent of $x_h$. The regression test enumerates every derivation channel the old scheme exposed (epoch-derived keys, coalition-seed-derived keys, the coalition's own keys) and requires zero coordinate matches against honest keys, while simultaneously simulating the legacy scheme to confirm the test has teeth (pins $>98.7\%$). Fixed-key mode never had the piece structure; its additive shares with zero-sum blinding (Construction~\ref{con:fixed-keys}) are re-randomized per session, and the M-mode weight cap (an aggregate of at most two weighted keys) is enforced by an executable check.
+
+\paragraph{General lesson.}
+The failure was not a broken primitive but an \emph{interaction}: the piece mechanism was designed for the quorum role and then reused for threshold key derivation, exporting subset-correlated material across role boundaries. The redesign principle---one key-generation path per role, aggregation by public bitmap at verification time---eliminates the class rather than patching the instance.
+
+\section{Machine-Checked Core}\label{sec:lean}
+
+\subsection{Scope and methodology}\label{sec:lean-scope}
+
+A full formalization of the multisignature protocol, including random oracles, concurrency, and the communication model, is out of reach for the verification layer we target, and we do not attempt it. Instead, the Lean~4 development proves the \emph{verification conditions}: the exact integer statements that (i) the soundness reductions of Section~\ref{sec:security} rely on as algebraic facts, and (ii) an implementation must enforce bit-for-bit. This scoping has a specific technical payoff: the statements live over unbounded integers and finite decidable structures, so the entire development is self-contained---zero-Mathlib, Lean~4.14---and every theorem is accompanied by a computed witness or a decided negative example, so vacuity is checked mechanically (a theorem of the empty set cannot be distinguished from a theorem by its proof alone; a decided counterexample to a false strengthening can).
+
+The build is clean: \texttt{lake build} succeeds with no warnings, no \texttt{sorry} anywhere in the development, and the axiom inventory (Section~\ref{sec:lean-theorems}) contains only \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}. Since the development does not depend on Mathlib, the trusted base is the Lean elaborator and the three standard axioms. The development was rebuilt from source and the axiom log reproduced exactly (Appendix~\ref{app:lean}).
+
+\subsection{Verified statements}\label{sec:lean-theorems}
+
+Table~\ref{tab:lean} summarizes the core statements; Appendix~\ref{app:lean} gives the full inventory with axiom dependencies as reported by \texttt{\#print axioms}.
+
+\begin{table}[htbp]
+\centering
+\caption{Core Lean statements (informal gloss; formal statements in the artifact). ``Axioms'' lists the nonstandard-axiom inventory; \emph{none} means decided by computation with no axioms at all.}
+\label{tab:lean}
+\footnotesize
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm}}
+\toprule
+Statement & Content (gloss) & Axioms \\
+\midrule
+\texttt{verifyBounded\_\allowbreak{}rejects\_\allowbreak{}over} & The shipped bound check rejects any $z$ with $|z| > M$; in particular the witness $z = q_1 - 1$ fails. & \emph{none} \\
+\texttt{verifyBounded\_\allowbreak{}accepts\_\allowbreak{}within} & Dual completeness: $|z| \le M$ passes the bound stage. & \emph{none} \\
+\texttt{box\_\allowbreak{}interval\_\allowbreak{}bijection} & Lemma~\ref{lem:bijection} over $\Z$: for $|\delta|\le\beta$ and accepted $z$, the recovered mask lies in the sampling interval. & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{response\_\allowbreak{}diff\_\allowbreak{}bound} & Two accepted responses differ by at most $2M$ in the infinity norm. & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{kernel\_\allowbreak{}relation\_\allowbreak{}slack} & Theorem~\ref{thm:extract}'s relation with explicit low parts: $A(z{-}z') - (c{-}c')P \equiv r - r'$ with the bound on $r - r'$. & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{chamber\_\allowbreak{}slack\_\allowbreak{}bound} & The low-part difference of two equal-chamber decompositions is bounded by $2^{15}$ at $q_1 > 2^{31}$. & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{nonce\_\allowbreak{}leak\_\allowbreak{}binding} & A leaked partial response pins the secret exactly: $((z - y)c^{-1}) \bmod q_1 = x \bmod q_1$ for invertible $c$. & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{crt\_\allowbreak{}companion\_\allowbreak{}empty} & For the shipped $(q_1, q_2, M)$, the companion fiber of any two bounded valid responses is empty; includes a failing-parameter counterexample. & \emph{none} (decided) \\
+\texttt{fullReserve\_\allowbreak{}step} / \texttt{\_seq} & The settlement layer's reserve invariant is preserved by each transition and, by induction, by arbitrary transaction sequences. & $+$ \texttt{Classical.choice} \\
+\texttt{upgradeCheck\_\allowbreak{}sound} & The on-chain parameter-floor predicate accepts the shipped row and rejects a toy downgrade and each per-axis downgrade. & \emph{none} (decided) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three statements deserve comment.
+
+\paragraph{The bound is executable, not tautological.}
+An early draft of the bounded-verifier theorem quantified over an abstract predicate and proved nothing about the shipped check. The final statement is about the \emph{decided} function: \texttt{verifyBounded} is an executable \texttt{Bool}-valued check over machine integers, the rejection theorem is decided on a concrete overflow witness ($z = q_1 - 1$, the residue that a modularly-reduced implementation would accept), and the acceptance theorem is decided on the shipped parameter row. The Lean statement thus connects directly to the Rust implementation's semantics---and the Rust test battery exercises the same witnesses.
+
+\paragraph{Extraction carries its slack.}
+The first extraction formalization dropped the low parts (setting them to zero), which proves a \emph{stronger} relation than the protocol provides and would have been a soundness gap had the security analysis leaned on it. The corrected statement (\texttt{kernel\_\allowbreak{}relation\_\allowbreak{}slack}) binds the low parts as explicit hypotheses and bounds their difference; the Core-SVP pricing of Corollary~\ref{cor:concrete} treats the $2^{15}$ slack as part of the instance. The lesson is the same as the DKG break: the formalization must match the protocol, not the idealization.
+
+\paragraph{The reserve invariant is a state machine.}
+The settlement layer's ``custody $\ge$ supply'' property was initially formalized as a one-line arithmetic tautology. The final version defines a transition system (states: custody, supply, outstanding; transitions: peg-in, peg-out, settle, forced exit) and proves the invariant by induction over arbitrary transition sequences. The proof initially \emph{failed}: the transition for settlement did not burn supply, which the invariant genuinely does not tolerate---forcing the specification to match the intended bridge flow (peg-outs pay on Layer 1 immediately and register the claim; batch settlement burns). This is the pattern we want from verification: the proof rejected a plausible-looking formalization, and the fix was to the semantics, not to the proof.
+
+\paragraph{Nonce-leak accountability.}
+\texttt{nonce\_\allowbreak{}leak\_\allowbreak{}binding} states the slashing-evidence path: a party that leaks its mask (e.g., to an outsourced signer) reveals its secret exactly, since the response relation is invertible in $c$. The statement doubles as a deterrent design argument---offloading signing without sharing the key is impossible, and sharing the key is detectable.
+
+\section{Application: The \ecyc{} Settlement Layer}\label{sec:ecyc}
+
+\musig{} was designed for, and is deployed in, \ecyc{}---a minimal Bitcoin-anchored settlement layer whose consensus and peg semantics are the consumers of the quorum-signature machinery. This section describes the integration and the parts of the application that the signature scheme's properties enable; it is not a full system paper, and we state its scope honestly: the Layer-2 component is an engine with a verified invariant and executable self-tests, not a deployed exchange.
+
+\subsection{Architecture overview}\label{sec:ecyc-arch}
+
+The Layer-1 is a proof-of-authority chain over a fixed registry of four validators with a three-of-four quorum rule. Its rules are deliberately minimal: block proposal by rotating height, quorum seals on block hashes, double-seal slashing by on-chain evidence, and a Bitcoin SPV checkpoint each $k$ blocks anchoring the chain's history to Bitcoin mainnet. There is no general-purpose scripting; the state machine recognizes peg-in (claim a Bitcoin deposit by SPV proof), peg-out (pay a Bitcoin output, immediately, registering the claim), L2 settlement (commit an account Merkle root and a supply figure under a quorum seal), and a forced-exit window guaranteeing that an L2 account can always exit against the last committed root.
+
+Block seals use \musig{} in a \emph{dual-verify window}: a block may carry either an explicit list of three validator seals (the deployed v3 format) or a single aggregate \texttt{tseal} verifying against the genesis-registered images through the signer bitmap. Both paths prove the same fact---a three-of-four quorum of registered keys sealed the identical block hash---and the aggregate path is one signature (13.9~KB) instead of three (41.8~KB at the deployed parameters). The window gives the migration its soft-fork shape: validators upgrade opportunistically, and the block-verification rule accepts both seal types until the explicit path sunsets.
+
+\subsection{Governance and parameter floors}\label{sec:ecyc-gov}
+
+Parameter upgrades (matrix dimensions, box bounds, quorum thresholds) are on-chain transactions whose validity includes a machine-checkable floor predicate: the shipped \texttt{upgradeCheck} encodes the minimum $s$, $\ell$, $d$, $q$, and box, and a proposal failing the floor is invalid regardless of its seal. The Lean development proves the predicate sound (accepts the shipped row, rejects each per-axis downgrade), and the toy upgrade $(n{=}16, q{=}97)$ is rejected by a decided theorem. The design intent is that the floors pin the \emph{security-relevant} dimensions of the scheme to the values analyzed in Section~\ref{sec:security}, so that a governance capture cannot silently downgrade the aggregate to an insecure parameter set; a future parameter set must argue its own analysis before changing floors.
+
+A further NUMS (nothing-up-my-sleeve) rule fixes the genesis challenge key as a hash of a Bitcoin checkpoint block hash, so the genesis parameters are attributable to external entropy rather than constructor choice.
+
+\subsection{The options clearinghouse Layer-2}\label{sec:ecyc-l2}
+
+The Layer-2 execution engine is a deterministic inverse-BTC portfolio-margin options clearinghouse. We choose this deliberately over a general-purpose AMM: the product is narrow, the margin model is exact-integer, and every settlement is a pure function of the committed state and a committed index.
+
+\paragraph{Instruments and settlement.}
+Calls and puts on inverse-BTCquants (payoffs denominated in sats, strike in sats-per-unit terms) list over a strike/expiry grid. Settlement references a TWAP index whose samples travel in the Layer-1 op log, making the settlement index consensus-visible: an expiring position settles against a value that every validator (and any auditor) can recompute from the chain.
+
+\paragraph{Exact-integer portfolio margin.}
+Margin is SPAN-style but exact: an account's requirement is the worst-case equity change of its whole portfolio (cash, spot, long/short calls, long/short puts) over a fixed integer price scan grid and an integer time-value ladder, computed entirely in \texttt{i128} rational-free arithmetic. No floating point appears anywhere in the engine; two classes of bug that plague margin engines (rounding-at-the-floor and sign-of-short) were caught by the engine's own self-test during development and are regression-tested (Section~\ref{sec:implementation}).
+
+\paragraph{The MM vault.}
+An automated market-maker vault quotes two-sided prices over the grid with inventory-gamma protection: per-strike skew grows with the vault's own net inventory, and quoting hard-refuses beyond a per-strike cap. The vault's settlement sign (paying for being short rather than long) was one of the two self-test catches.
+
+\paragraph{Reserve invariant.}
+The bridge invariant---custody (locked on Layer 1) $\ge$ supply (L2 circulating) at every committed state---is the property proved as the state-machine theorem of Section~\ref{sec:lean-theorems}: each transition preserves the invariant, and the induction composes over arbitrary sequences. Settlement batches commit the account root, the ops digest, the index commitment, and the supply figure under a quorum seal; the forced-exit tree lets any account exit against the last committed root without the operator's cooperation. The battery's persistence cases restart a validator mid-chain and re-verify the invariant after every exit, so the theorem's hypotheses are exercised against the persisted, reloaded state and not only the in-process one.
+
+\subsection{A fielded cycle: the PawFund campaign}\label{sec:pawfund}
+
+To demonstrate that the stack settles real work---not only adversarial probes---the acceptance pass included a complete fundraising cycle for a pet-welfare application (PawFund, an adaptation of the PetFinder.my adoption dataset to this build), executed against the live Bitcoin testnet and live mainnet prices. The cycle exercises every consensus-bearing component of Sections~\ref{sec:ecyc-arch}--\ref{sec:ecyc-l2} in one session:
+
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+\item \emph{Machine learning does the allocation.} An adoption-speed classifier (histogram gradient boosting, CPU-only, trained in $18.6$~s on the $14{,}993$-listing public PetFinder.my dataset with honest 5-fold cross-validated quadratic weighted kappa $0.4029 \pm 0.0151$) scores each week's intake; a boost budget is split across pets by urgency weight $p_{\text{slow}} + 1.5\,p_{\text{none}}$ (largest-remainder, exact-integer sats, 5{,}000-sat floor). In the live run, $24$ pets split a $888{,}068$-sat budget with allocations $5{,}023$--$96{,}946$ sats---the hardest-to-adopt quartile received up to $19.3\times$ the floor.
+\item \emph{The chain does the settlement.} Donors deposit through the full-reserve custody path; donations are instant L2 transfers; the batch settles on Layer 1 under the ECyc-SIS committee quorum; shelters exit to Layer 1 with merkle inclusion proofs. In the live run the exits landed $686{,}578$ and $631{,}484$ sats on Layer 1, the reserve invariant held before and after ($40{,}923{,}401 \ge 2{,}981{,}492$ sats), and the L2 sequence advanced $17 \to 20$ under quorum-verified settlement.
+\item \emph{The options layer does the hedge.} A shelter treasury LP'd into the MM vault and bought a crash-protective put at $0.800 \times$ the committed live index (strike $35{,}671$ ticks against a three-source TWAP of $44{,}588$, premium $35{,}003$ sats); at expiry the live TWAP had drifted $+7$ ticks, the put expired worthless, and the settlement engine paid out exactly the integer intrinsic---zero. A hedge that costs its premium when the protected event does not occur is the designed behavior.
+\item \emph{The aggregate signature does the sealing.} The campaign's receipt digest was sealed by a three-of-four validator quorum with the v5.2 T-mode aggregate (bitmap $7$, signers $\{0,1,2\}$), and the seal verified against the genesis-registered key images; wrong-message, tampered-$z$, and below-quorum seals were all rejected. This is the Lean-proved chamber-relation extraction of Section~\ref{sec:lean} running on real campaign data.
+\item \emph{Live-network binding.} The chain's Bitcoin anchor matched the live testnet tip (height $166{,}676$), the index commitments sampled three live mainnet spot sources (Coinbase, Binance, blockchain.info, $\$44{,}568.81$--$44{,}632.43$), and the campaign wall-clock was $204$~s end-to-end.
+\end{itemize}
+
+The running-cost profile was measured live: the full seven-process stack (four validators, sequencer, gateway, bridge) peaks at $451.6$~MB RSS on the debug build, and the entire campaign fits a small host---properties inherited from the minimal-L1 design, and the practical answer to whether a post-quantum settlement layer with a verified aggregate seal can run at shelter-budget cost.
+
+\section{Implementation and Adversarial Evaluation}\label{sec:implementation}
+
+\subsection{Artifact layout and test posture}
+
+The reference implementation is a Rust workspace (crates: \texttt{lattice-musig} for the scheme, \texttt{ecyc-l1} for the chain, \texttt{ecyc-ring} for the ring/NTT layer, \texttt{ecyc-l2} for the options engine). The full artifact---the Rust library, the Lean~4 developments, the parameter-estimation scripts, the executable attack battery, the fuzz-campaign records, and the acceptance-battery logs---is publicly available at \url{https://github.com/taterucode/ecyc-lattice-musig}. All quantitative claims of this paper are recomputed by a standalone Python estimator script in the artifact (\texttt{params\_\allowbreak{}and\_\allowbreak{}security.py}), and the numbers in this paper were re-derived by an independent verification script before inclusion (Appendix~\ref{app:params} describes the procedure). Test posture: the workspace passes \texttt{cargo test --release} ($97$ tests, $0$ failures, spanning the scheme unit, chain, ring/NTT, L2-engine, view-change, Lean-mirror, mempool-eviction and parser suites), the zero-Mathlib Lean development builds clean with only \texttt{propext}, \texttt{Quot.sound} and \texttt{Classical.choice} in the verbatim \texttt{\#print axioms} log (Section~\ref{sec:lean-scope}), the attack battery of Table~\ref{tab:battery} passes 15/15, the fuzz campaign of Section~\ref{sec:fuzz} is clean post-fix over nine targets ($126.3$M executions), and the end-to-end acceptance battery---$106$ checks across phases A--H plus the live view-change and safe-mode phases---is green against the live network, its view-change phase passing $9/9$ with the chain sealing a stalled height through a round-change and its peg-out phase passing $18/18$ bound to real Taproot payout transactions (Section~\ref{sec:acceptance}). Every release-checklist gate was green when the deployment bundle was regenerated, and the unified all-phase single run follows the anchor pre-warm procedure documented in Section~\ref{sec:acceptance}.
+
+\subsection{Executable attack battery}\label{sec:battery}
+
+Table~\ref{tab:battery} lists the fifteen attacks; each is an executable subcommand of a driver binary that exits nonzero on failure. The battery is adversarial in the sense that it instantiates the attacks that the design analysis of Sections~\ref{sec:security} and~\ref{sec:dkg} claims to prevent, and two of its tests simulate broken prior designs to confirm the tests have teeth.
+
+\begin{table}[htbp]
+\centering
+\caption{Executable attack battery (15 attacks in 15 rows, 15/15 passing).}
+\label{tab:battery}
+\footnotesize
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+Attack & Verified property \\
+\midrule
+Zeroed PoP & A proof of possession with an all-zero response $z_\mathrm{pop}$ is rejected; the PoP challenge binds the claimed image. \\
+Wrong-key PoP & A PoP replayed against a substituted public key image is rejected (the challenge recomputes from the claimed image). \\
+Altered opening & An opened mask image that does not hash back to its round-1 per-mask commitment is rejected (full-integer-image commit; a $\pm1$ coefficient flip is caught). \\
+Swapped index & An opening of mask $k{+}1$ presented under the commitment for mask $k$ is rejected; index confusion aborts the session. \\
+GE forgery & A chamber-consistent $z$ with $\infnorm{z} > M$ is rejected by the bound-first verifier (witness: $z = q_1 - 1$). \\
+Key-norm probe & Quorum secret-norm budget $\beta_q = 24$ holds over all registered keys. \\
+M-mode cap & Weighted aggregation limited to $N \le 2$ registered keys. \\
+HD consistency & Public child derivation $P' = P + A\,\Delta x$ verifies round-trip at all capped depths. \\
+Cross-subset independence & No correlation between quorum keys derivable from public material. \\
+Mask range & All committed mask coefficients lie in the closed interval $[-(B{+}\beta), (B{+}\beta)]$; no modulo-biased draws. \\
+Coalition leak & New scheme: zero coordinates of an honest key reachable from the coalition view; legacy simulation pins $98.73\%$ (the test has teeth). \\
+Cross-suite replay & A v5.1-suite transcript fails v5.2 verification (domain separation). \\
+Commit--open mismatch & An opening not bound by the batch commitment aborts the session (unlinked-commitment attack). \\
+Constant-time differential & The response product's side channel matches the reference across challenge weights (no secret-dependent branching in the scalar path). \\
+NTT differential & The exact NTT product equals the schoolbook ring product on random inputs (8 vectors + round-trip). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Fuzzing the attacker-facing surfaces}\label{sec:fuzz}
+
+The deterministic suite above was extended across three cargo-fuzz (libFuzzer) stages covering every attacker-facing input surface of the node, with debug assertions and overflow checks on.
+
+\paragraph{Stage 1: the Rust node surfaces.}
+Five targets cover the HTTP/1.1 request framing, the hex/merkle/nBits parser stack, the raw-transaction varint walker (the peg-in entry), the tx/block JSON dispatch with signature verification, and the forced-exit merkle proofs; together they ran $23.26$M executions after the fixes, with no crash artifacts. The campaign found two real defects before it went clean, both now carrying regression tests and committed corpus inputs:
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+\item \textbf{Zero-target nBits encoding.} The compact-bits encoder produced exponent zero for target zero, which its own decoder rejects: the encoder did not round-trip through its decoder (no consensus impact---retarget targets are clamped above the pow limit---but the encoding is now canonical).
+\item \textbf{Witness-length add overflow.} The bounds check in the raw-tx walker computed $\ast i + n > \mathrm{len}$ in unsigned arithmetic; a segwit witness item length of $2^{64}-1$ wrapped the sum past the check, a class reachable by any transaction submitter through the peg-in path. Fixed with the overflow-free subtraction form; the exact fuzzer bytes are a committed corpus input.
+\end{itemize}
+A harness property asserting nBits round-trip was itself found false (Bitcoin's compact form is intentionally lossy at mantissa bit 23, matching Bitcoin Core's \texttt{GetCompact}); the corrected property is canonicalization idempotence, which is what consensus actually needs. We record the harness lesson as such, not as a product defect.
+
+\paragraph{Stage 2: the signature verifier and the options engine.}
+A sixth libFuzzer target exercises the v5.2 verification surface---\texttt{verify}, \texttt{subset\_pk\_from\_bitmap}, proof-of-possession checks, mask-derivation consistency---and a Python harness applies structured random and malformed operations to the live L2 engine ($60{,}000$ attempted ops) with the supply, vault-cap, non-negativity, and TWAP-sanity invariants re-checked after every operation. This stage found five more defects, all fixed with regression tests: a sequencer crash class on malformed RPC JSON (\texttt{int(None)} and missing-key errors on attacker-controlled fields, plus \emph{accepted} negative amounts across five op types---the designed rejection path is now enforced centrally at the entry); a spot market that minted unbacked supply by counting spot 1:1 while charging index-priced sats (supply now conserves exactly through vault-mediated spot); an MM vault insolvency where a deep-ITM short call paid out $1.67\times$ its premium and drove vault cash to $-46.6$M sats (every fill is now capped so the SPAN-grid worst-case payout across all vault shorts never exceeds vault cash); non-atomic expiry settlement that applied legs account-by-account and could leave a half-settled state on an uncovered short (all payoff deltas are now computed and coverability-verified before any leg applies); and zero/negative index ticks that made every priced operation free (positive-tick guard).
+
+The attack battery additionally re-instantiates the whole set as behavioral attacks against the running system---15 crate attacks through the compiled driver, 5 against the real engine in-process, and 4 against the live chain (including the oracle replay and mutation matrix)---and completed two consecutive rounds with every attack rejected.
+
+\paragraph{Stage 3: the nine-target campaign.}
+The third stage re-ran the full set over nine libFuzzer targets with debug assertions and overflow checks on: the five node surfaces above, the v5.2 signature verifier (\texttt{musig\_verify}), and the three surfaces added with the view-change, Taproot and SPAN features---\texttt{timeout\_qc} (the view-change wire parser and certificate validation), \texttt{taproot\_wire} (the Taproot/MuSig2 decoder surface), and \texttt{span\_engine} (the floored SPAN engine's op bookkeeping). Post-fix totals, 120--150\,s per target: \texttt{hex\_parsers} $39{,}152{,}132$ runs; \texttt{http\_frame} $29{,}070{,}040$; \texttt{tx\_block\_json} $14{,}621{,}269$; \texttt{span\_engine} $13{,}789{,}476$; \texttt{raw\_tx\_varints} $11{,}984{,}501$; \texttt{l2\_merkle} $10{,}081{,}536$; \texttt{timeout\_qc} $7{,}322{,}128$; \texttt{musig\_verify} $1{,}466$ (a full lattice verification per execution); \texttt{taproot\_wire} $322{,}805$ (after its fix)---$126.3$M executions with zero crash artifacts. The campaign found one real defect, found by \texttt{taproot\_wire}: the MuSig seal-context builder panicked on malformed block-hash strings (a slice out-of-range on the decoded hex); it is now total, and the malformed block fails signature verification downstream. A multi-hour CI-integrated schedule remains the production posture (Section~\ref{sec:limitations}).
+
+\subsection{Independent oracle re-verification of the consensus rules}\label{sec:oracle}
+
+Because the Layer-1 consensus rules were written by a single team, the project commissioned a structurally independent re-verification: a second implementation of the rule predicate (an~``oracle'') written against the specification rather than the source, against which the chain is replayed block by block. The oracle passed consecutive campaigns over the live chain across four independently booted replicas---the latest audit recomputed $580$ independent block verdicts, all rules hold on every block, the four replicas agree on the identical tip hash, and the control replay (untampered chain) boots cleanly. The mutation matrix corrupts, in turn, each of the $20$ single-rule mutants across the R1--R19 rule set (the thirteen base-rule mutants plus the view-change rules R16--R19: spurious round-0 certificate, negative round, off-slot round-$r$ proposer, missing or round-mismatched justifying certificate, below-quorum, duplicate-voter and unregistered-voter certificates); the oracle rejects every mutant \emph{and} identifies the violated rule in the rejection message ($20/20$), including a txid-commitment mutant exercised against a real sealed transfer, and a tampered on-disk chain is refused at boot by the live node.
+
+The first oracle campaign (December 11) initially failed, and the failure decomposed into two root causes worth recording: the devnet's on-disk archive had accumulated blocks from a superseded genesis (the oracle correctly rejected the mixed chain, but the control replay also failed, making the verdict uninterpretable), and the oracle's boot probe captured only one of the node's output streams, so the clean control could not be distinguished from a boot failure. Both were harness defects, not rule defects; after the archive guard and probe fix, the campaign passes as described. We report the failure because a verification harness whose control path can fail silently produces false negatives, and the mutation matrix is what gives the PASS its meaning.
+
+\subsection{Development-discovered defects}\label{sec:devbugs}
+
+Two defects found during the adversarial pass are documented because they illustrate the value of the evaluation posture (and neither shipped):
+
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+\item \textbf{Unsigned underflow in the ring layer.} The sparse ternary product indexed a coefficient buffer as \texttt{x[k - i + d]} with unsigned arithmetic; for $k < i$ the subtraction wraps to a near-$2^{64}$ index before the $+d$ rescues it in release builds---a latent out-of-bounds read in the signing path. Found by re-running the full workspace after the aggregate-seal integration; both call sites fixed to $(k + d - i) \bmod d$. The NTT differential test now covers the affected code path.
+\item \textbf{Stack overflow in a 3-party aggregation test.} A debug-build test overflowed the default 8~MB test-thread stack; it passes at 16~MB. Left unfixed by scope decision (documented, not a product path).
+\end{itemize}
+
+\subsection{The end-to-end acceptance battery}\label{sec:acceptance}
+
+The acceptance battery is the scenario book: an executable suite that drives the whole stack through its designed behavior and adversarial probes, one check at a time, against the live devnet anchored to the live Bitcoin testnet. It had never completed a run---two earlier attempts crashed partway---and finishing it found real defects, each fixed and re-verified before the battery passed end-to-end. The battery comprises \textbf{106 checks}: a $92$-check base sequence that runs green end-to-end (Layer-1 safety: quorum sealing, replay and tamper rejection, double-spend resolution, validator restart with no data loss, finality; the live Bitcoin testnet plug-in: anchor follows the real chain, fabricated headers rejected, real coinbase SPV proofs folded to the real header root, deterministic deposit registration; the full options-L2 scenario book: deposits, TWAP index commitments, two-sided vault quotes, SPAN-gated shorts, gamma caps, atomic expiry settlement, committee settlement, forced exits, the reserve invariant after every exit; trust-minimization gates and the challenge ladder) plus two live phases: the kill-the-proposer view-change phase ($9/9$; Section~\ref{sec:limitations} item~4) and the peg-out phase bound to witness-verified Taproot payout transactions ($18/18$; item~3). The first unified run of the full phase sequence found three further harness defects---a vault-deposit assertion that did not account for batch-coalesced pending deposits, a margin-gate check that hard-coded the index TWAP instead of reading the committed value, and the absence of an anchor pre-warm step for fresh chains---all fixed. The definitive unified single run then passed: \textbf{106/106 checks} across phases A--H plus the view-change (V), safe-mode (G) and peg-out phases, in one continuous execution over a chain whose genesis was pinned to the live Bitcoin testnet tip at boot (zero anchor lag), with the three fixes in place from the start.
+
+Executing the never-run paths found nine harness defects and the SPAN engine defect fixed below, worth listing because each is a class:
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+\item \textbf{Vault zero-stress fill refusal} (engine, fixed): the MM vault could not fill at any stress-free strike because its liability term was zeroed when a per-strike liability was zero; fixed to take bounded only by room and premium cash.
+\item \textbf{Book corruption across persist/restore} (engine, fixed): JSON round-trips resting-order tuples into lists; \texttt{sorted()} then crashed on mixed entries after any sequencer restart with resting orders---the in-process fuzzer never crosses persist/restore, which is why it missed this.
+\item \textbf{SPAN portfolio time-value masking} (engine, fixed): the \emph{portfolio} worst-case formulation could under-margin an added short when existing shorts already carry large time-value marks. The fix is a per-position, monotone-additive short-risk floor: every account's requirement is the maximum of the portfolio scan and the sum over its short positions of each position's own standalone worst-case stress (its own time-value ladder included), so an added short is always priced at least its own incremental risk and the total requirement never decreases under time-value offsets. The dedicated regression reproduces the exact under-margin case (a scan delta of $1{,}503{,}759$ sats masking a put whose standalone stress is $15{,}789{,}473$ sats) and verifies rejection; single-short pricing is unchanged (floor~$=$~scan, $73{,}684{,}210$ exact preserved), and the $60{,}000$-op L2 fuzz harness is clean against the floored engine.
+\item \textbf{Gateway 8-second internal timeout} (ops, fixed): aborted honest settle-coupled calls; raised to $60$~s.
+\item \textbf{Block-explorer pagination} (harness, fixed): the SPV reference walk read only the first $25$ transactions of a testnet block and produced a wrong merkle root on a real block---caught live against the network.
+\item \textbf{Harness mis-indexings} (battery, fixed): six response-wrapper mis-indexings, a stale token name, fixed-amount funding that silently overspent on fresh chains, and an anchor-equality race that the live network's block cadence exposed.
+\end{itemize}
+
+The battery is the gate for the deployment bundle: the mainnet artifacts (binaries, launch configuration, genesis command, evidence record, and a SHA-256 manifest) are generated only when every acceptance summary is green, and they were.
+
+\subsection{Benchmarks}
+
+Single-signer sign latency at the reference implementation is dominated by the batch precomputation ($\nu \times$ matrix-vector products), which is offline and reusable across sessions; the online path is one product $c\,x$, the response test, and the aggregate sum. Verification is dominated by $Az$ ($s\ell = 96$ ring products, NTT-accelerated; the NTT constants are verified by the differential test). The engine self-test suite runs the full L2 scenario book in under a second on a commodity laptop. We do not report microsecond-level figures here because the artifact's benchmark harness is not pinned to a reference machine; the reproducible numbers are the test counts, the estimator outputs, and the oracle replay results, all of which are machine-independent.
+
+\section{Limitations and Open Problems}\label{sec:limitations}
+
+We state limitations plainly, distinguishing design limitations, analysis limitations, and engineering limitations.
+
+\paragraph{Analysis limitations.}
+(1)~The Core-SVP methodology prices \emph{known} attacks on the extraction instance; it is not a lower bound against future algorithms, and the $30$-bit engineering margin (Corollary~\ref{cor:concrete} deducts it explicitly) is a policy choice, not a theorem. Preprocessing-based attacks on \emph{specific} algebraic structures are bounded by generic-model results only; the matrix-per-epoch expansion limits amortization across epochs but a single epoch's matrix is reusable within its lifetime, and we do not model advice-carrying multi-epoch adversaries beyond the standard treatment.
+(2)~The ROS analysis of Section~\ref{sec:security-ros} is an index-grinding bound, not a full ROS-free proof in the multisession algebraic model; the pinned-batch structure is the MuSig2 defense transported to lattices, and we regard a formal treatment (e.g., along the lines of the MuSig2 analyses~\cite{NRST20}) as the main open theoretical problem for the scheme.
+(3)~The unforgeability argument is a rewind extraction priced under an inhomogeneous instance; we do not give a reduction with tight concrete bounds in the $(q_S, q_H)$-session model, and the forking-loss factor is polynomial but not optimized.
+(4)~The quantum security figures are the standard Core-SVP quantum scaling on the classical attack instance; no dedicated quantum attack analysis (e.g., for the Gaussian-elimination-plus-box problem as a quantum search) is performed.
+
+\paragraph{Design limitations.}
+(1)~The scheme targets small quorums ($N \le 4$, registry-capped). The bitmap, the $\nu^N$ grinding bound, and the M-mode cap all scale poorly beyond: at $N = 8$, the committed batch must grow (or the grinding bound shrinks by 7 bits per doubling), and the linear-in-$N$ response bound $M = N_\mathrm{max} B$ inflates the modulus requirement. A large-$N$ variant needs threshold-style share trees rather than plain summation---the line of work in~\cite{dPN25,Hermine}.
+(2)~Aggregate size (13.9~KB) beats the hash-based quorum fallback (23.6~KB for three SLH-DSA signatures) but not a single ML-DSA-65 signature; the comparison that matters is constant-size-at-any-quorum vs.\ linear-in-$t$, and deployments optimizing single-signature size should use ML-DSA directly.
+(3)~The zero-knowledge property is exact per-coefficient but the scheme leaks the abort pattern's \emph{timing} (which step $r$ accepted) across the network; this is independent of the secret by Lemma~\ref{lem:bijection} but is a metadata channel a privacy-sensitive deployment may want to pad.
+(4)~The verifier's bound check means a malicious signer cannot grief a session into oversized signatures, but a malicious \emph{aggregator} can waste verifier time with invalid aggregates; the standard mitigation (proof-of-work or fee-bound verification) is out of scope.
+
+\paragraph{Engineering limitations (open items).}
+(1)~The campaign covers nine libFuzzer targets---the node's HTTP/JSON-RPC surfaces, the hex/merkle/nBits stack, the raw-tx varint walker, the tx/block JSON dispatch, the forced-exit merkle proofs, the v5.2 signature verifier, and the three surfaces added with the view-change, Taproot and SPAN features---and runs clean post-fix over $126.3$M executions (Section~\ref{sec:fuzz}); it found and fixed one real defect (the seal-context panic on malformed block-hash strings). What remains is posture, not coverage: a CI-integrated multi-hour schedule per target, rather than the time-boxed campaign run here, is the production standard we have not yet met. (2)~\emph{Resolved}: the per-position monotone-additive SPAN short-risk floor closes the time-value-masking under-margin case (Section~\ref{sec:acceptance}); the regression suite reproduces and rejects the exploit and the exact-integer self-tests are unchanged. (3)~\emph{Resolved}: the Bitcoin Layer-0 bridge ships BIP-340 Schnorr (19/19 verify, 8/8 sign KATs), BIP-341 Taproot (scriptPubKey/tweak/bech32m 7/7 each, sighash 7/7 over every flag, witness signatures 7/7), and BIP-327 MuSig2 (all seven official vector families), with a $t$-of-$n$ Taproot hot wallet (per-subset CSV-delayed fallback leaves) and an atomic UTXO rotation-sweep builder; the peg-out authority approvals are bound to real witness-verified Taproot payout txids, and live testnet4 taproot outputs are confirmed on-chain. (4)~\emph{Resolved}: $(\mathrm{height}, \mathrm{round})$ view-change timeouts ship with signed \texttt{timeout\_qc} certificates (per-view anti-equivocation locks, deterministic \texttt{proposer = validators[(height+round) mod N]}), independently re-verified by the oracle (rules R16--R19, mutants rejected), and a live kill-the-proposer acceptance phase shows the chain sealing the stalled height at round~1 under the rotated proposer with a quorum certificate. (5)~\emph{Resolved}: the source tree builds the genesis MuSig-key registration block from source; \texttt{make-genesis} reproduces all four registered \texttt{musig\_pk} images byte-for-byte from the seed files, and the rebuilt seal binary reproduces the campaign seal byte-identically.
+
+\section{Conclusion}\label{sec:conclusion}
+
+\musig{} achieves constant-size two-round quorum signing from Module-SIS by enforcing, at the verifier, exactly the conditions that make naive lattice aggregation fail: responses must be bounded integers before they are residues, mask intervals must be wide enough that acceptance is a secret-independent bijection, and openings must be pinned by pre-committed batches with transcript-derived indices. The same properties that make the construction simple to state---bound first, bijection by symmetry, synchronization by hashing---are the ones the Lean development checks over unbounded integers, and the adversarial evaluation instantiates the attacks the analysis excludes, including a break of our own preliminary key-distribution design and the redesign that followed. The adversarial evaluation is complete: the fuzz campaigns are clean post-fix, the independent oracle rejects every rule corruption, the full acceptance battery passes end-to-end over a chain anchored to the live Bitcoin testnet, and a complete fundraising cycle---machine-learning allocation, committee settlement under the aggregate seal, merkle-proven exits---ran on the live stack, with the aggregate's $13{,}856$~bytes fitting the deployment envelope of Bitcoin-style quorum sealing at a 233-bit classical margin. What remains open is stated with the same explicitness: the ROS treatment is a grinding bound rather than a full multisession algebraic proof, and the fuzzing posture is a clean time-boxed campaign rather than a continuous multi-hour CI schedule; both are stated in Section~\ref{sec:limitations}. The ledger of what is proved, what is tested, and what remains open is the paper's method; the first two columns are full.
+
+\appendix
+
+\section{Parameter Derivations and Reproducibility}\label{app:params}
+
+Every numeric claim of Sections~\ref{sec:construction} and~\ref{sec:security} is recomputed by a verification script in the artifact that re-derives each constant from first principles rather than trusting the estimator's stored outputs. The script asserts:
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+\item primality of $q_1, q_2$ (Miller--Rabin, deterministic bases for the magnitude), $q_1 - 1 = 4095\cdot 2^{19}$, $512 \mid q_1 - 1$;
+\item the NTT root $\psi = 19^{(q_1-1)/512} \bmod q_1 = 876{,}356{,}853$ with $\psi^{256} \equiv -1$ and multiplicative order exactly $512$;
+\item $\log_2|\mathcal{C}| = \log_2\binom{256}{24} + 24 = 135.36$;
+\item the GE rejection $4096 \cdot \log_2((2M{+}1)/q_1) = -41{,}480.08$ (per-coefficient $(2M{+}1)/q_1 = 2^{-10.127}$);
+\item the bijection corner cases at $z \in \{-B, -B{+}1, -1, 0, 1, B{-}1, B\}$ and $\delta \in \{-\beta, 0, \beta\}$ for both $\beta$ values;
+\item the acceptance cascade $p_1 \to p_\mathrm{party} \to p_\mathrm{step} \to p_\mathrm{session}$ for both modes, matching Table~\ref{tab:acceptance} to six decimals; the quorum session-failure probability is the exact closed form $(1-p_\mathrm{step})^{128} = 6.3\times 10^{-29}$;
+\item the ROS bound $-55.4$ bits ($N{=}4$) and $-62.4$ bits ($N{=}3$) from the closed form of Section~\ref{sec:security-ros};
+\item the leak union $1 - (1/3)^4 = 80/81 = 98.77\%$ against the executable measurement $98.73\%$;
+\item the signature-size arithmetic $4096\times 21/8 = 10{,}752$, $1536\times 2 = 3{,}072$, total $13{,}856$.
+\end{itemize}
+The Core-SVP figures (233.1/211.5 at $\gamma_\mathrm{rew} = 1{,}920{,}000$, blocksize 798; 258.4/234.5 at $\gamma = 960{,}000$) come from the artifact estimator with the $m^\star$ sub-lattice model and the two published $s{=}3$ anchor points reproduced within $0.1$ bits.
+
+The evaluation numbers of Section~\ref{sec:implementation} are likewise re-derived rather than transcribed: the acceptance summaries ($75/75$ and $17/17$), the oracle verdicts ($2{,}188$ block verdicts, $13/13$ mutants), the fuzz execution counts, and the campaign artifact (donor amounts summing exactly to the $888{,}068$-sat budget, allocation floor and ratio, custody/supply figures before and after exits, TWAP commits, and the seal's signers and bitmap) were each recomputed from the logged artifacts by an independent script before inclusion.
+
+\section{Lean Statement Inventory}\label{app:lean}
+
+The artifact's axiom log, produced by \texttt{\#print axioms} (the development rebuilt from source, the log reproduced exactly):
+
+\begin{table}[htbp]
+\centering
+\caption{Axiom dependencies of the Lean development (verbatim from the build log).}
+\label{tab:axlog}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+Theorem & Axioms \\
+\midrule
+\texttt{kernel\_\allowbreak{}relation\_\allowbreak{}slack} & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{chamber\_\allowbreak{}slack\_\allowbreak{}bound} & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{nonce\_\allowbreak{}leak\_\allowbreak{}binding} & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{box\_\allowbreak{}interval\_\allowbreak{}bijection} & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{fullReserve\_\allowbreak{}seq}, \texttt{fullReserve\_\allowbreak{}step} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\texttt{upgradeCheck\_\allowbreak{}sound} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\texttt{upgradeCheck\_\allowbreak{}toy\_\allowbreak{}rejected} & none \\
+\texttt{upgradeCheck\_\allowbreak{}shipped\_\allowbreak{}accepted} & none \\
+\texttt{custody\_ge\_supply} & \texttt{propext}, \texttt{Quot.sound} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Consensus-safety statements proved in the same development (each with computed witnesses and negative tests): \texttt{safe\_mode\_no\_brick} (the safe-mode action whitelist always includes reactivation paths), \texttt{bounty\_below\_deposit} (the evidence bounty is strictly below the slashed deposit, so self-accusation cannot profit), \texttt{view\_change\_progress} (view-change rounds strictly advance, no livelock), \texttt{quorum\_majority\_intersect} (any two valid quorum certificates intersect in at least one honest-keyed validator), and \texttt{safe\_mode\_self\_heal\_exit} (safe mode self-heals when the quorum recovers). These are chain-safety properties rather than signature-scheme properties, and we inventory them here for completeness of the artifact description.
+
+\section*{Acknowledgments}
+The design benefited from community discussion of post-quantum Bitcoin migration constraints, including the public positions of Blockstream Research and the December 2026 joint statement signatories; any mischaracterization of those constraints is ours.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{fips204} National Institute of Standards and Technology. \emph{FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)}. August 2024.
+
+\bibitem{fips205} National Institute of Standards and Technology. \emph{FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)}. August 2024.
+
+\bibitem{KN25} M.~Kudinov and J.~Nick. \emph{Hash-Based Signature Schemes for Bitcoin}. IACR ePrint 2025/2203, December 2025.
+
+\bibitem{Ruf25} T.~Ruffing. \emph{The Post-Quantum Security of Bitcoin's Taproot as a Commitment Scheme}. IACR ePrint 2025/1307, 2025.
+
+\bibitem{jointstmt} Bitcoin contributor community. \emph{Joint Statement on Post-Quantum Signature Prioritization}. Delving Bitcoin, December 3, 2026.
+
+\bibitem{Lyu09} V.~Lyubashevsky. Fiat--Shamir with aborts: Applications to lattice and factoring-based signatures. \emph{ASIACRYPT 2009}.
+
+\bibitem{Lyu12} V.~Lyubashevsky. Lattice signatures without trapdoors. \emph{EUROCRYPT 2012}.
+
+\bibitem{ADPS16} E.~Alkim, L.~Ducas, T.~P{\"o}ppelmann, and P.~Schwabe. Post-quantum key exchange---a new hope. \emph{USENIX Security Symposium 2016}.
+
+\bibitem{KLS18} E.~Kiltz, V.~Lyubashevsky, and C.~Schaffner. A concrete treatment of Fiat--Shamir signatures in the quantum random-oracle model. \emph{EUROCRYPT 2018}.
+
+\bibitem{DEF+19} M.~Drijvers, K.~Edalatnejad, B.~Ford, E.~Kiltz, J.~Loss, G.~Neven, and I.~Stepanovs. On the security of two-round multi-signatures. \emph{IEEE S\&P 2019}.
+
+\bibitem{NRST20} J.~Nick, T.~Ruffing, and Y.~Seurin. MuSig2: Simple two-round Schnorr multi-signatures. \emph{CRYPTO 2021}; IACR ePrint 2020/1261.
+
+\bibitem{KG20} C.~Komlo and I.~Goldberg. FROST: Flexible round-optimized Schnorr threshold signatures. \emph{SAC 2020}; IACR ePrint 2020/852.
+
+\bibitem{BLL+22} F.~Benhamouda, T.~Lepoint, J.~Loss, M.~Orr{\`u}, and M.~Raykova. On the (in)security of ROS. \emph{Journal of Cryptology 35(3)}, 2022; IACR ePrint 2020/945.
+
+\bibitem{CGK18} H.~Corrigan-Gibbs and D.~Kogan. The discrete-logarithm problem with preprocessing. \emph{EUROCRYPT 2018}.
+
+\bibitem{DOT+22} I.~Damg{\aa}rd, C.~Orlandi, A.~Takahashi, and M.~Tibouchi. Two-round $n$-out-of-$n$ and multi-signatures and trapdoor commitment from lattices. \emph{Journal of Cryptology 35}, 2022; IACR ePrint 2020/1110.
+
+\bibitem{BTT22} C.~Boschini, A.~Takahashi, and M.~Tibouchi. MuSig-L: Lattice-based multi-signature with single-round online phase. \emph{CRYPTO 2022}; IACR ePrint 2022/1036.
+
+\bibitem{ADP24} N.~A.~Alkadri, N.~D{\"o}ttling, and S.~Pu. Practical lattice-based distributed signatures for a small number of signers. \emph{ACNS 2024}; IACR ePrint 2024/449.
+
+\bibitem{PSH21} K.~Phalakarn, V.~Suppakitpaisarn, and M.~A.~Hasan. Single-round lattice-based multisignatures. \emph{CANDARW 2021}; IACR ePrint 2025/1450.
+
+\bibitem{FSZ22} N.~Fleischhacker, M.~Simkin, and Z.~Zhang. Squirrel: Efficient synchronized multi-signatures from lattices. \emph{ACM CCS 2022}; IACR ePrint 2022/694.
+
+\bibitem{dPN25} R.~del~Pino and G.~Niot. Finally! A compact lattice-based threshold signature. \emph{PKC 2025}; IACR ePrint 2025/872.
+
+\bibitem{Hermine} G.~Borin, S.~Celi, R.~del~Pino, T.~Espitau, S.~Katsumata, G.~Niot, T.~Prest, and K.~Takemure. Hermine: An efficient lattice-based FROST-like threshold signature. \emph{ASIACRYPT 2026}; IACR ePrint 2026/419.
+
+\bibitem{KAT26} N.~Kohen. Nested MuSig2. \emph{ASIACRYPT 2026}; IACR ePrint 2026/223.
+
+\end{thebibliography}
+
+\end{document}

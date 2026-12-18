@@ -1,0 +1,28 @@
+[Unit]
+Description=ECyc-L1 validator (post-quantum settlement layer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ecycl1
+Group=ecycl1
+WorkingDirectory=/opt/ecycl1
+ExecStart=/opt/ecycl1/ecyc-l1d --genesis /opt/ecycl1/genesis-live.json \
+  --listen 0.0.0.0:19701 \
+  --val-id 0 \
+  --val-seed-file /var/lib/ecycl1/val0.seed \
+  --data-dir /var/lib/ecycl1 \
+  --peers v0.example:19701,v1.example:19701,v2.example:19701,v3.example:19701
+Restart=always
+RestartSec=2
+# hardened per the go-live runbook §1
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ecycl1
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

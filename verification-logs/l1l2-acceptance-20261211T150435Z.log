@@ -1,0 +1,10 @@
+ECyc-L1/L2 acceptance run — 20261211T150435Z
+chain: ecycl1-testnet4  genesis: 45b4d3082176003d4b8c6a985d9467aa1f40532e229f295479ce411d56753f54
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] PASS — 4/4 validators healthy | tips=[92, 92, 92, 92]
+[A] PASS — same genesis hash on all validators | 45b4d3082176003d4b8c6a98…
+[A] PASS — blocks advancing at 5s cadence | 92 -> 95
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h95 sigs=[0, 1, 3]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (95)

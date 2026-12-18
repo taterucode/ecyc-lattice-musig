@@ -1,0 +1,14 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/build/lib LD_LIBRARY_PATH= /home/z/.elan/toolchains/leanprover--lean4---v4.14.0/bin/lean -DautoImplicit=false ././././ECycSIS/LatticeMuSig.lean -R ./././. -o ././.lake/build/lib/ECycSIS/LatticeMuSig.olean -i ././.lake/build/lib/ECycSIS/LatticeMuSig.ilean -c ././.lake/build/ir/ECycSIS/LatticeMuSig.c --json",
+   "level": "trace"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:83:0: true", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:84:0: true", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:85:0: false", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:86:0: false", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:210:0: true", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:211:0: true", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:299:0: 7", "level": "info"},
+  {"message": "././././ECycSIS/LatticeMuSig.lean:359:0: 9382",
+   "level": "info"}],
+ "depHash": "11274500249569554898"}

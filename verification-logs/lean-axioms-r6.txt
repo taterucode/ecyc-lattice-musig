@@ -1,0 +1,10 @@
+'kernel_relation_slack' depends on axioms: [propext, Quot.sound]
+'chamber_slack_bound' depends on axioms: [propext, Quot.sound]
+'nonce_leak_binding' depends on axioms: [propext, Quot.sound]
+'box_interval_bijection' depends on axioms: [propext, Quot.sound]
+'fullReserve_seq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'fullReserve_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'upgradeCheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'upgradeCheck_toy_rejected' does not depend on any axioms
+'upgradeCheck_shipped_accepted' does not depend on any axioms
+'custody_ge_supply' depends on axioms: [propext, Quot.sound]

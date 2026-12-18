@@ -1,0 +1,24 @@
+[05:24:43] stage 2: useradd + COPY binary + web-demo
+[05:24:43] $ unshare -Urmpf /bin/bash -c (mount -t proc proc /home/z/my-project/ecyc-sis/build/daemonless/rootfs-runtime/proc || true) && mount --rbind /dev /home/z/my-proje
+mount: /home/z/my-project/ecyc-sis/build/daemonless/rootfs-runtime/proc: permission denied.
+       dmesg(1) may have more information after failed mount system call.
+useradd: user 'ecyc' already exists
+[05:24:43] packing docker image tar (ecyc-sis:live)
+[05:24:43] image written: /home/z/my-project/ecyc-sis/build/daemonless/image-ecyc-sis-live.tar (81 MB, layer 81 MB)
+[05:24:43] verify: binary is a static ELF
+[05:24:43] $ file /home/z/my-project/ecyc-sis/build/daemonless/rootfs-runtime/usr/local/bin/ecyc-node
+[05:24:43]   static=True
+[05:24:43] verify: boot smoke test (unshare chroot, live routes)
+[smoke] starting ecyc-node (user ecyc) inside the image rootfs
+ecyc-node listening on http://0.0.0.0:8080 (web demo at /)
+[smoke] /health: {"status":"ok","ring_degree":256,"q1":2146959361,"q2":2146418689,"crt_companion":4608273696973897729,"chamber_buckets_ring1":4095,"chamber_buckets_ring2":131007,"lean_theorems":["ChamberUniqueness.cha
+# HELP ecyc_http_requests_total Total HTTP requests.
+# TYPE ecyc_http_requests_total counter
+ecyc_http_requests_total 2
+HTTP/1.1 200 OK
+{"ok":true,"context":"ecyc-sis live 2-cycle round trip","steps":[{"ring":"ring1","q":2146959361,"sign_us":68915,"sign_tr
+[smoke] --healthcheck mode (as the Dockerfile HEALTHCHECK invokes),
+[smoke] probed while the server is live:
+[smoke] healthcheck exit code: 0
+[smoke] PASS
+[05:24:45] ALL DONE: image built, verified, and smoke-tested without any Docker daemon

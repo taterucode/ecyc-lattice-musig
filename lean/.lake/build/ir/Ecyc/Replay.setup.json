@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "ecyc",
+ "options": {},
+ "name": "Ecyc.Replay",
+ "isModule": false,
+ "importArts":
+ {"Ecyc.Model":
+  [["/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Model.olean"]]},
+ "dynlibs": []}

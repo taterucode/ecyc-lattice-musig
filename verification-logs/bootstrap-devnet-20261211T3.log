@@ -1,0 +1,27 @@
+[bootstrap] fetching live testnet4 checkpoint ...
+[bootstrap] testnet4 tip: height 166024 hash 000000004b784cb06b0d77499f26899e224bd341c6c22d9ece40802574ff49d9
+ladder tier 3: DEVNET challenge key from --ladder-v3-seed (testable)
+peg-out authority: 3 ECyc-SIS keys registered, quorum 2-of-3 — single-key payout execution disabled
+genesis written: /home/z/my-project/ecyc-one/l1ops/genesis.json
+genesis_hash: a189788c7005f715be0e4ff78be115d0c4aa1da30229774f0e1aab2ec610c456
+validators: 3  quorum: 3  profile: dev  go_live_unix: 1797021892
+ladder tier 3: DEVNET challenge key from --ladder-v3-seed (testable)
+peg-out authority: 3 ECyc-SIS keys registered, quorum 2-of-3 — single-key payout execution disabled
+genesis written: /home/z/my-project/ecyc-one/l1ops/genesis.json
+genesis_hash: 522e488c36bfd436881a43e254544d286a7fb70fd433be7a498aa7eeb5b2f0e3
+validators: 3  quorum: 3  profile: dev  go_live_unix: 1797021892
+[bootstrap] addrs: {
+  "alice": "e6620f9a573fdf5402cb3c8cc7d318da8678b8e7",
+  "bob": "0b9df47dacbbc7d2ac773e594a0f73911307d71f",
+  "bridge": "c94973652491becc80031a0d32749753dddc0318",
+  "sequencer": "47489147805420574bef35f389e4d5623a06197f",
+  "custody": "f10020ca05a3f506a06b06d6ed4c40afb9861cf0"
+}
+[bootstrap] genesis ok: validators=4 quorum=3 interval=5s btc_checkpoint=h166024 pegout_authority=3x2-of-3
+[bootstrap] bridge authority registry: 2-of-3 written to l1ops/bridge-authority.json
+[bootstrap] starting validators ...
+val0 up: chain=ecycl1-testnet4 tip=h162 genesis=1c3e4097f8cf80dc…
+val1 up: chain=ecycl1-testnet4 tip=h162 genesis=1c3e4097f8cf80dc…
+val2 up: chain=ecycl1-testnet4 tip=h162 genesis=1c3e4097f8cf80dc…
+val3 up: chain=ecycl1-testnet4 tip=h163 genesis=522e488c36bfd436…
+[bootstrap] devnet is live. genesis: /home/z/my-project/ecyc-one/l1ops/genesis.json

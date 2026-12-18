@@ -1,0 +1,25 @@
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "707e51e1ededfe21857e5dccc3e295e93ec35f9ad7715b59d0a94a69ca68557b", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — multi-source index TWAP committed (sorted samples, sum//len) | twap=50400 commit=982eed2f01b81461…
+[C] PASS — index commitment deterministic (same samples => same commit) | commit 982eed2f01b81461… == original
+[C] PASS — tampered sample list => different commit (samples are bound) | tampered twap=99999
+[C] PASS — options-MM vault deposit (shares 1:1 with cash) | vault_cash 1200308 -> 1600308
+[C] PASS — vault quotes a two-sided market (bid < ask, integer premiums) | bid=60997 ask=61003 (stress-coverable OTM strike)
+[C] PASS — call bought from the MM vault at its ask | fills=[{"counterparty": "vault", "premium": 61003, "qty": 2, "series": "C:61000:R6EX", "side": "bid"}]
+[C] PASS — call sold back to the vault at its bid (position nets to 0) | {"accepted": true, "effect": {"fills": [{"counterparty": "vault", "premium": 60997, "qty": 2, "series": "C:610
+[C] PASS — short sale refused when free balance < SPAN worst-case delta | rejected: insufficient margin: SPAN needs 296735 sats, free 246735
+[C] PASS — SPAN-gated short placed once funded (worst-case scan passed) | SPAN delta=296735 sats; short 1 put strike 40440 rests SPAN-gated
+[C] PASS — vault gamma cap: |net inventory| <= cap, remainder rests on book | inventory=0 cap=10 book_asks=2
+[C] PASS — expiry settles at the committed TWAP (call strike 50000 vs twap 50400) | settled=0 twap=50400
+[C] PASS — put at the same strike settles OUT of the money (intrinsic 0) | settled=0
+[C] PASS — short position settles ATOMICALLY at the committed TWAP and is removed | settled=1 positions
+[C] PASS — spot BTC held as a portfolio margin asset (SPAN grid covers it) | margin 40 -> 61 sats, spot=1500450 vault cash
+[C] PASS — vault withdrawal redeems shares 1:1 (no locked LP funds) | redeemed=100000
+[C] PASS — L2 batch settled on L1 (committee ECyc-SIS quorum verified in consensus) | l2.seq 52 -> 53, root 1b721498b73e62e014f3…
+[C] PASS — full-reserve invariant holds (L1 custody >= L2 supply) | custody=37264109 supply=9099842
+[C] PASS — L2 withdrawal exits to L1 (custody->user on the settlement layer) | bob L1 1000000 -> 1185806 (exit tx 86532bc257cde699…)
+[C] PASS — reserve invariant still holds after the exit | custody=37078303 supply=8914036
+[C] PASS — bogus L2 settlement (no committee sigs) rejected by L1 | rejected: l1 rpc submit_tx: 19805a6d79201bb80e2c81e2fbbf464cdf036b6aa1c8b9e8a44edc003ec6294e: committee quorum 0 < 3
+[C] PASS — L2 overspend rejected deterministically | rejected: insufficient L2 balance

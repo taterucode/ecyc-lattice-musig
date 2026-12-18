@@ -1,0 +1,18 @@
+[package]
+name = "ecyc-cycle"
+version = "0.1.0"
+edition = "2021"
+description = "Recursive R_{q1} <-> R_{q2} 2-cycle prover/verifier: domain-separated BLAKE3 Fiat–Shamir challenges, rejection-sampled noise-free Ring-SIS responses, exact-integer cross-ring witness lifter, sound CRT-companion verification (Lean-certified), and rogue-key-defended linear m-party aggregation."
+license = "MIT"
+
+[dependencies]
+ecyc-ring = { path = "../ecyc-ring" }
+blake3 = { workspace = true }
+subtle = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[[bench]]
+name = "cycle"
+harness = false

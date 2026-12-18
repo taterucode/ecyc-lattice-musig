@@ -1,0 +1,10 @@
+[package]
+name = "ecyc-sig"
+version = "3.0.0"
+edition = "2021"
+description = "ECyc-SIS signature engine, v3 profile (s=3, l=16): the security-revised parameter set"
+
+[dependencies]
+ecyc-ring = { path = "../ecyc-ring" }
+blake3.workspace = true
+subtle.workspace = true

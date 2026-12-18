@@ -1,0 +1,14 @@
+ECyc-L1/L2 acceptance run — 20261217T111400Z
+chain: ecycl1-testnet4  genesis: ee82f856ca481431ac5b098d9d02f55894bd2c526945ff795c149c09655300ba
+
+========== PHASE V — view-change: proposer killed mid-slot ==========
+[V] tip h5; next-slot round-0 proposer = val2
+[V] PASS — view_state RPC exposed (round, timeout, proposer) | height=6 round=0 view_timeout_s=2
+[V] PASS — active proposer val2 killed mid-slot | pkill rc=0
+[V] FAIL — chain advances past the killed proposer (view change) | stalled at h5
+[V] PASS — killed proposer val2 restored and re-synced | val2 at tip 6
+
+========== SUMMARY ==========
+3/4 checks passed at 20261217T111400Z
+  FAILED: [V] chain advances past the killed proposer (view change)
+markdown summary: /home/z/my-project/ecyc-one/l1ops/../verification-logs/l1l2-acceptance-20261217T111400Z.md

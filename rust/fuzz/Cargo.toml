@@ -1,0 +1,87 @@
+[package]
+name = "ecyc-l1-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+ecyc-l1 = { path = "../crates/ecyc-l1" }
+lattice-musig = { path = "../crates/lattice-musig" }
+ecyc-ring = { path = "../crates/ecyc-ring" }
+ecyc-sig = { path = "../crates/ecyc-sig" }
+blake3 = "1"
+
+# The five targets are the auditor-named L1 input surfaces:
+#   http_frame     — rpc.rs HTTP/1.1 request framing (read_request)
+#   hex_parsers    — sha256d unhex + spv parse_header + merkle proofs + nBits
+#   raw_tx_varints — spv parse_raw_tx (the Bitcoin varint/length walker)
+#   tx_block_json  — Tx::from_value / SigJson / Block serde (submit path)
+#   l2_merkle      — forced-exit merkle proofs (merkle.rs)
+
+[[bin]]
+name = "http_frame"
+path = "fuzz_targets/http_frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hex_parsers"
+path = "fuzz_targets/hex_parsers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "raw_tx_varints"
+path = "fuzz_targets/raw_tx_varints.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tx_block_json"
+path = "fuzz_targets/tx_block_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "l2_merkle"
+path = "fuzz_targets/l2_merkle.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "timeout_qc"
+path = "fuzz_targets/timeout_qc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "taproot_wire"
+path = "fuzz_targets/taproot_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "span_engine"
+path = "fuzz_targets/span_engine.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "musig_verify"
+path = "fuzz_targets/musig_verify.rs"
+test = false
+doc = false
+bench = false

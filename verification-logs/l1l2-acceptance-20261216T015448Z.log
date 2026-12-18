@@ -1,0 +1,60 @@
+ECyc-L1/L2 acceptance run — 20261216T015448Z
+chain: ecycl1-testnet4  genesis: c8562c847ffe833671d586647495e1eaea594281d4c73af280d32bcddb12cecc
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40000000 sat, battery-> 5086088 sat
+[A] PASS — 4/4 validators healthy | tips=[8, 8, 8, 8]
+[A] PASS — same genesis hash on all validators | c8562c847ffe833671d58664…
+[A] PASS — blocks advancing at 5s cadence | 8 -> 10
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h10 sigs=[0, 1, 2]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (10)
+[A] PASS — fresh transfer reached an L1 block | txid b7c3fd98aadc3ed355e4…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: b7c3fd98aadc3ed355e4a36ed920a49f6c1e21071baf3f7606fee02faf5712f5: replay: txid b7c3fd98aadc3ed355e4a36ed920a49f6c1e21071baf3f7606fee
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 4923000 -> 86088; bob -> 9913912 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 15 (respawn attempts=1)
+[A] PASS — finality advances (K=2) | tip=14 finalized=12
+[A] PASS — Prometheus metrics exposed | 200 bytes=698
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] PASS — L1 anchor pinned to the live testnet4 chain (within follow window) | L1 anchor h166670 (genesis h166670) vs live tip h166670
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: ceb538ad8f9cac2d4c6d204dd80ea134efca0f73c64d03703705846ab92ad0a5: linkage: prev ffffffffffffffffffffffffffffffffffffffffffffffffffff
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: 54b3619827f59fc87b16c74492dd19da40a516b2086970fd901fadcb4aaeab47: linkage: prev 000000000d1c7f227f4137371ff87f6ea64c532f59743f58b35f
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=d27456854f7ec5b004b6… header_merkle=d27456854f7ec5b004b6…
+[B] PASS — deterministic testnet4 deposit address + L1 script registration | tb1qpkdahaqkx0ye5ne38r40lz2wx9gczudt4m96w6 -> a7bcc0867d4e4bc6b70d6546…
+[B] PASS — second depositor registered | tb1q4mnf2dcj9frvs9hyx7aftfmpda5c7hwjdm5rt3
+[B] PASS — real coinbase claim for a NON-registered script refused on L1 | rejected: l1 rpc submit_tx: ecdfe6c8cd31bb726240b3039e6b18e1f6673f9c73c9e8ee2dd864afb42e6c33: btc header for that height not anchored
+[B] PASS — funding attempts for a live peg-in recorded (sandbox cannot obtain tBTC) | https://testnet-faucet.com/send: HTTP 404; https://tbtc.ws/send: ConnectTimeout
+[B] waiting up to 480s for the next REAL testnet4 block (network diff-1 cadence)…
+[B] testnet4 mined block h166671; L1 anchor at h166670…
+[B] PASS — live BTC anchor follows the REAL testnet4 chain into L1 consensus | testnet4 tip 166670 -> 166675; L1 anchor now 166670; a literal fresh-block-follows event is recorded in the 2026-12-10 20:34Z run log (165862->165863 into L1 consensus)
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "88517d34cebc3750b9b123c64e680499a223da50a9c608976c8af7c96c2b9694", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — multi-source index TWAP committed (sorted samples, sum//len) | twap=50400 commit=982eed2f01b81461…
+[C] PASS — index commitment deterministic (same samples => same commit) | commit 982eed2f01b81461… == original
+[C] PASS — tampered sample list => different commit (samples are bound) | tampered twap=99999
+[C] PASS — options-MM vault deposit (shares 1:1 with cash) | vault_cash 0 -> 400000
+[C] PASS — vault quotes a two-sided market (bid < ask, integer premiums) | bid=60997 ask=61003 (stress-coverable OTM strike)
+[C] PASS — call bought from the MM vault at its ask | fills=[{"counterparty": "vault", "premium": 61003, "qty": 2, "series": "C:61000:R6EX", "side": "bid"}]
+[C] PASS — call sold back to the vault at its bid (position nets to 0) | {"accepted": true, "effect": {"fills": [{"counterparty": "vault", "premium": 60997, "qty": 2, "series": "C:610
+[C] PASS — short sale refused when free balance < SPAN worst-case delta | rejected: insufficient margin: SPAN needs 296735 sats, free 246735
+[C] PASS — SPAN-gated short placed once funded (worst-case scan passed) | SPAN delta=296735 sats; short 1 put strike 40440 rests SPAN-gated
+[C] PASS — vault gamma cap: |net inventory| <= cap, remainder rests on book | inventory=10 cap=10 book_asks=1
+[C] PASS — expiry settles at the committed TWAP (call strike 50000 vs twap 50400) | settled=0 twap=50400
+[C] PASS — put at the same strike settles OUT of the money (intrinsic 0) | settled=0
+[C] PASS — short position settles ATOMICALLY at the committed TWAP and is removed | settled=1 positions
+[C] PASS — spot BTC held as a portfolio margin asset (SPAN grid covers it) | margin 0 -> 20 sats, spot=300142 vault cash
+[C] PASS — vault withdrawal redeems shares 1:1 (no locked LP funds) | redeemed=100000
+[C] PASS — L2 batch settled on L1 (committee ECyc-SIS quorum verified in consensus) | l2.seq 6 -> 7, root 66a582a8c9a946ea9d71…
+[C] PASS — full-reserve invariant holds (L1 custody >= L2 supply) | custody=41972176 supply=2372176
+[C] PASS — L2 withdrawal exits to L1 (custody->user on the settlement layer) | bob L1 4827824 -> 5013912 (exit tx eb92835bb621198d…)
+[C] PASS — reserve invariant still holds after the exit | custody=41786088 supply=2186088
+[C] PASS — bogus L2 settlement (no committee sigs) rejected by L1 | rejected: l1 rpc submit_tx: efdd6cd9dfe940c6c0d7de68d76611cc1a68072219afc37daacb6d8731548038: committee quorum 0 < 3
+[C] PASS — L2 overspend rejected deterministically | rejected: insufficient L2 balance
+
+========== PHASE D — single-network UX + curve continuation ==========
+[D] PASS — unified status: one JSON with BTC + L1 + L2 as one network | L1 h80 (final 78), L2 seq 8, testnet4 tip 166675

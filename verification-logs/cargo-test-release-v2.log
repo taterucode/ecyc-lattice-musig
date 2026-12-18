@@ -1,0 +1,84 @@
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running unittests src/lib.rs (target/release/build/ecyc-cycle/e20a18ebcd3eefe6/out/ecyc_cycle-e20a18ebcd3eefe6)
+
+running 7 tests
+[2-cycle] q1→CRT and q2→CRT companion verification both passed
+test tests::cross_ring_witness_and_crt_companion_both_directions ... ok
+test tests::fasta_matches_reference_keygen ... ok
+[aggregate] 3-party linear aggregation verified (PoP-checked)
+test tests::aggregation_with_rogue_key_defense ... ok
+[security] forged witness: per-prime companion accepts (unsound), CRT rejects (sound)
+test tests::per_prime_companion_is_consistency_only_forgery_demo ... ok
+test tests::fs_challenges_are_deterministic_and_domain_separated ... ok
+[sca] out-of-box/attempt: heavy 7.96±3.07, light 7.64±2.74 (pred 7.88); per-attempt 0.0021s/0.0014s
+[ring1] sign+verify ok (tries: 2657)
+[ring2] sign+verify ok (tries: 4307)
+test tests::sign_verify_roundtrip_both_rings ... ok
+[sca] full sign (full-sign H): tries = 10342, wall = 17.81s
+[sca] full sign (full-sign L): tries = 163, wall = 0.23s
+test tests::side_channel_audit_rejection_uniformity_and_timing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.79s
+
+     Running unittests src/main.rs (target/release/build/ecyc-node/cc3130de2e61237c/out/ecyc_node-cc3130de2e61237c)
+
+running 7 tests
+test tests::health_returns_200_with_locked_params ... ok
+test tests::healthcheck_probe_reports_200 ... ok
+test tests::metrics_expose_and_index ... ok
+test tests::obf_compile_and_eval_endpoint ... ok
+prove/verify: sign 5779957 µs, verify 3345 µs
+test tests::prove_then_verify_endpoint_roundtrip ... ok
+test tests::verify_rejects_tampered_and_malformed_transcripts ... ok
+2-cycle endpoint: 24416094 µs total
+test tests::full_2cycle_roundtrip_endpoint ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.42s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-obf/d78006fdd86fced3/out/ecyc_obf-d78006fdd86fced3)
+
+running 5 tests
+[obf] depth-2 majority: 2/3 accepts, 1/3 rejects
+test tests::depth2_majority_policy_accepts_and_rejects ... ok
+[obf] A·δ = 0 planted; all gate keys collide on P_frozen
+test tests::kernel_is_planted_and_gate_keys_collide_on_frozen_p ... ok
+[obf] slice lower bound: 1 behavior bits ≤ m(k+1) = 39
+test tests::slice_lower_bound_instantiation ... ok
+[obf] tampered z / wrong input rejected
+test tests::tampered_evaluations_are_rejected ... ok
+[obf] Target B v2 clumped exhibit: joint-fire rate 1.00 (independent baseline 0.50), distinct behaviors 4 (r = 2 <= m(k+1) = 39)
+test tests::clumped_profile_exhibit_targetb_v2 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.21s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-ring/1fa77098582b095f/out/ecyc_ring-1fa77098582b095f)
+
+running 7 tests
+test tests::barrett_reduction_matches_modulo ... ok
+test tests::chamber_decomposition_is_canonical_and_unique ... ok
+test tests::galois_automorphisms_are_multiplicative_and_involutive ... ok
+test tests::locked_primes_are_prime_and_structurally_sound ... ok
+test tests::psi_tables_self_verify_and_roundtrip ... ok
+test tests::sparse_ternary_path_equals_schoolbook ... ok
+test tests::ntt_mul_equals_schoolbook_both_rings_and_crt ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_cycle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_obf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ecyc_ring
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

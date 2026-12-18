@@ -1,0 +1,65 @@
+# ECyc One alert rules — every alert names the runbook section that
+# answers it (GO_LIVE_2026-12-25_L1_RUNBOOK.md).
+groups:
+  - name: ecyc-one-core
+    rules:
+      - alert: L2ReserveInvariantBroken
+        expr: ecycl1_reserve_ratio < 1
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "L1 custody no longer backs the L2 supply"
+          runbook: "§safe-mode incident response — this is the freeze condition; verify, then announce"
+
+      - alert: SafeModeActive
+        expr: ecycl1_safe_mode > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "ECyc One is in safe mode (tier-3 break or reserve break)"
+          runbook: "§safe-mode — forced exits stay open; users can always exit"
+
+      - alert: ConsensusLocksActive
+        expr: ecycl1_locks > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "fault-injection lock(s) active (nonce/norm leak or duel)"
+          runbook: "§locks — settlements suspended until a proof-gated upgrade clears"
+
+      - alert: BTCAnchorLag
+        expr: (time() - ecycl1_btc_anchor_height * 600) > 7200
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "testnet4 anchor is >2h behind wall-clock expectation"
+          runbook: "§anchor — check esplora reachability; BIP-94 burst periods are known"
+
+      - alert: L1ChainStalled
+        expr: rate(ecycl1_blocks_total[10m]) == 0
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "no L1 blocks for >10 minutes on a validator"
+          runbook: "§liveness — quorum check; 1 validator down is survivable at 3/4"
+
+      - alert: L2SettlementStalled
+        expr: rate(ecycl1_l2_seq[30m]) == 0 and ecycl1_mempool > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "L2 not settling despite pending traffic"
+          runbook: "§failover — promote the backup sequencer; users can force-exit meanwhile"
+
+      - alert: ChallengeVaultClaimed
+        expr: increase(ecycl1_ladder_claimed[1h]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "a challenge ladder vault was claimed (assumption progress)"
+          runbook: "§ladder — check the claim tier NOW; tier 0/1 = expected; tier 2 = high-severity alert; tier 3 = safe mode (automatic)"
+
+      - alert: TVLCapApproached
+        expr: ecycl1_l2_supply_sats > 0.9 * 200000000
+        for: 10m
+        labels: { severity: info }
+        annotations:
+          summary: "L2 supply within 10% of the staged TVL cap"
+          runbook: "§tvl-ladder — raise the cap on schedule or hold"

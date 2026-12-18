@@ -1,0 +1,12 @@
+== live Bitcoin chain snapshot (20261210T080426Z) ==
+tip: 979522  00000000000000000000e579a9c6de6c0eb610ca8edf60ae56c065e1ce8b4e49
+tip block: 1704940 B, 2549 txs, fees 2817308 sats
+fee rate (sat/B): median 1.38 | mean 2.08 | p10 0.69 | p90 3.79
+tx size: median 225 B | mean 669 B
+price USD: 48446.94 (blockchair 48487)
+UTXO set: 162652733 outputs
+supply: 20123050 BTC
+mempool: 81909 txs / 97825642 B
+difficulty: 145088938867954.3
+hashrate 24h: 909711310144825828368 H/s
+bitcoin core master pin: 75d50cb2ccbd501881a88bf527fcb6dc0a050877

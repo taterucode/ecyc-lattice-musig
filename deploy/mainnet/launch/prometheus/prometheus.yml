@@ -1,0 +1,17 @@
+# Prometheus scrape config — ECyc One production
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: ecyc-l1-val0
+    static_configs: [{ targets: ["val0:19701"] }]
+  - job_name: ecyc-l1-val1
+    static_configs: [{ targets: ["val1:19702"] }]
+  - job_name: ecyc-l1-val2
+    static_configs: [{ targets: ["val2:19703"] }]
+  - job_name: ecyc-l1-val3
+    static_configs: [{ targets: ["val3:19704"] }]

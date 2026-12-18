@@ -1,0 +1,46 @@
+{
+  "_comment": "ECyc One LIVE challenge ladder (drives --ladder at the live genesis build; mirrors deploy/launch/production.json amounts). expires_h fields are L1 BLOCK heights at the 60 s live interval: tier-0 4320 = 72 h, tier-1 21600 = 15 d, tier-2 43200 = 30 d, tier-3 never expires. Cascade: an unclaimed expired vault rolls its funds to the next tier, deterministically, in consensus. Tier 3 = the production ECyc-SIS v3 instance: challenge key from /dev/urandom at genesis build, secret discarded.",
+  "ladder": [
+    {
+      "tier": 0,
+      "name": "toy-sanity",
+      "scheme": "sis",
+      "n": 64,
+      "k": 2,
+      "q": 7681,
+      "beta": 12,
+      "amount": 5000000,
+      "expires_h": 4320
+    },
+    {
+      "tier": 1,
+      "name": "warmup-bkz",
+      "scheme": "sis",
+      "n": 128,
+      "k": 3,
+      "q": 12289,
+      "beta": 16,
+      "amount": 20000000,
+      "expires_h": 21600
+    },
+    {
+      "tier": 2,
+      "name": "near-miss",
+      "scheme": "sis",
+      "n": 256,
+      "k": 4,
+      "q": 8380417,
+      "beta": 20,
+      "amount": 100000000,
+      "expires_h": 43200
+    },
+    {
+      "tier": 3,
+      "name": "ecyc-sis-v3-prod",
+      "scheme": "v3",
+      "amount": 500000000,
+      "expires_h": 0
+    }
+  ],
+  "duel_oracle_seed": "OUT-OF-BAND: fill at the ceremony; /dev/urandom hex, recorded in the launch notes"
+}

@@ -1,0 +1,9 @@
+name = "ecyc"
+version = "0.1.0"
+defaultTargets = ["Ecyc"]
+
+# The three §6 first lemmas over the small-step chain model — no
+# Mathlib dependency (pure Lean core), so the proof artifact builds
+# offline from a fresh Lean toolchain.
+[[lean_lib]]
+name = "Ecyc"

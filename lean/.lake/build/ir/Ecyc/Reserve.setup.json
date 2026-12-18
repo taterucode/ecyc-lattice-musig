@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "ecyc",
+ "options": {},
+ "name": "Ecyc.Reserve",
+ "isModule": false,
+ "importArts":
+ {"Ecyc.Replay":
+  [["/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Replay.olean"]],
+  "Ecyc.Model":
+  [["/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Model.olean"]],
+  "Ecyc.Anchor":
+  [["/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Anchor.olean"]]},
+ "dynlibs": []}

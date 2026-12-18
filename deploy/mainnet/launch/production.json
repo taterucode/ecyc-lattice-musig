@@ -1,0 +1,47 @@
+{
+  "_comment": "ECyc One production launch configuration. This file drives bootstrap of the LIVE network (not the devnet bootstrap): profile live, strict go-live 2026-12-25T00:00:00Z, 60s blocks, K=3 (tip-2 finality), 128 tx/block, 500 sat fee, 4320-block (72h) upgrade timelock, TVL staged caps enforced at the gateway. The ladder vault amounts commit real operator funds; tier-3 challenge key comes from /dev/urandom with the secret DISCARDED.",
+  "chain_id": "ecycl1-testnet4",
+  "profile": "live",
+  "strict_go_live": "2026-12-25T00:00:00Z",
+  "block_interval_s": 60,
+  "finality_k": 3,
+  "max_txs_per_block": 128,
+  "tx_fee_sats": 500,
+  "upgrade_timelock_blocks": 4320,
+  "upgrade_min_estimator_bits": 128,
+  "validators": 4,
+  "l2_committee_quorum": 3,
+  "custody": {
+    "note": "the L2 backing account. Peg-out execution requires the 2-of-3 authority quorum (Wired: genesis-registered ECyc-SIS approvals verified by the L1 consensus verifier, fail closed, plus a 2-of-3 P2WSH hot wallet — see reviews/live-profile-params-second-read.md + runbook 'Peg-out authority ops'). TVL caps remain as staged exposure bounds on top",
+    "tvl_staged_caps_sats": [
+      { "from": "2026-12-25T00:00:00Z", "cap_sats": 200000000 },
+      { "from": "2027-01-25T00:00:00Z", "cap_sats": 1000000000 },
+      { "from": "2027-02-25T00:00:00Z", "cap_sats": 5000000000 }
+    ]
+  },
+  "pegout_authority": {
+    "quorum": 2,
+    "of": 3,
+    "enforcement": "chain.rs::verify_pegout_approvals (L1 consensus verifier, identity-bound, fail closed) + 2-of-3 P2WSH hot wallet (common.py::build_pegout_multisig)",
+    "flags": "--pegout-authority-keys <dir> --pegout-quorum 2 at make-genesis"
+  },
+  "ladder": {
+    "tiers": [
+      { "tier": 0, "name": "toy-sanity", "scheme": "sis", "n": 64, "k": 2, "q": 7681, "beta": 12, "amount_sats": 5000000, "expires_h": 4320 },
+      { "tier": 1, "name": "warmup-bkz", "scheme": "sis", "n": 128, "k": 3, "q": 12289, "beta": 16, "amount_sats": 20000000, "expires_h": 21600 },
+      { "tier": 2, "name": "near-miss", "scheme": "sis", "n": 256, "k": 4, "q": 8380417, "beta": 20, "amount_sats": 100000000, "expires_h": 43200 },
+      { "tier": 3, "name": "ecyc-sis-v3-prod", "scheme": "v3", "amount_sats": 500000000, "expires_h": 0 }
+    ],
+    "tier3_key": "/dev/urandom, secret discarded at genesis build",
+    "duel_oracle": "operator key, PoP-checked, deposit-backed"
+  },
+  "anchor": {
+    "network": "testnet4",
+    "source_of_truth": "live esplora at bootstrap; header must chain-verify"
+  },
+  "safe_mode": {
+    "triggers": ["tier-3 forgery", "reserve invariant break", "verifier-path duel lock"],
+    "frozen": ["peg_out (bridge)", "register_deposit", "pegin_claim", "settle_l2", "proof_upgrade (routine)"],
+    "always_operational": ["transfer (L1)", "forced_exit (l2_forced)", "challenge_claim", "counter_proof", "slashing_evidence"]
+  }
+}

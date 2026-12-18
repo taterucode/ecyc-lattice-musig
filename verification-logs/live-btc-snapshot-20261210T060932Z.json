@@ -1,0 +1,44 @@
+{
+ "fetched_at_utc": "20261210T060932Z",
+ "fetched_at_epoch": 1796882972.4145641,
+ "sources": {
+  "blockchain.info/rawblock": "tip block detail",
+  "blockchair": "aggregate stats"
+ },
+ "tip_height": 979516,
+ "tip_hash": "00000000000000000000bd9f0aea4058d6adb763b2d4ce49ebc6e5f3005818b1",
+ "tip_time": 1796882612,
+ "tip_block": {
+  "height": 979516,
+  "size_bytes": 1698587,
+  "tx_count": 2046,
+  "fee_total_sats": 2687479,
+  "tx_size_mean_bytes": 830.3339853300733,
+  "tx_size_median_bytes": 224,
+  "fee_rate_mean_sat_per_b": 1.7007577933575613,
+  "fee_rate_median_sat_per_b": 1.1518324607329844,
+  "fee_rate_p10_sat_per_b": 0.5794871794871795,
+  "fee_rate_p90_sat_per_b": 3.117056856187291
+ },
+ "price_usd_blockchain_info": 48743.32,
+ "utxo_set_size": 162652733.0,
+ "utxo_asof_epoch": 1796796863,
+ "total_supply_btc": 20123050.0,
+ "blockchair": {
+  "best_height": null,
+  "difficulty": 145088938867954.3,
+  "hashrate_24h": "995450874519497911233",
+  "mempool_transactions": 78320,
+  "mempool_size_bytes": 95865121,
+  "market_price_usd": 48785,
+  "median_tx_fee_24h_sats": 121,
+  "avg_tx_fee_24h_sats": 647
+ },
+ "bitcoin_core_master_sha": "75d50cb2ccbd501881a88bf527fcb6dc0a050877",
+ "unreachable_endpoints": [
+  "mempool.space/api/* (connection fails)",
+  "api.coingecko.com (no response)",
+  "api.github.com REST (403)",
+  "statoshi.info (no response)"
+ ]
+}

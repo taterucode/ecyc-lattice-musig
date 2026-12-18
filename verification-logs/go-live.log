@@ -1,0 +1,29 @@
+== ECyc-SIS go-live: preflight ==
+repo root : /home/z/my-project/ecyc-sis
+port      : 8080
+started   : 2026-12-10T13:00:47Z
+toolchain : rustc 1.100.1 (20ddd0171 2026-11-25)
+== building release node (cargo build --release -p ecyc-node) ==
+    Finished `release` profile [optimized] target(s) in 0.04s
+binary    : rust/target/release/ecyc-node (2.4M)
+== launching node on port 8080 ==
+ecyc-node listening on http://0.0.0.0:8080 (web demo at /)
+healthy   : GET /health -> 200 (after ~0 s)
+== smoke test: routes ==
+  ok    GET /health (200)
+  ok    /health status ok
+  ok    /health locked q1
+  ok    GET / (demo page) (200)
+  ok    GET /metrics (200)
+  skip  /pkg/* (wasm package not built)
+== smoke test: obfuscator ==
+  ok    /v1/obf/compile (df8c49b97ad47f07517f3a2667b23f96)
+  ok    /v1/obf/eval (fired 0/3 gates)
+== smoke test: separate prove -> verify endpoints (real rejection sampling) ==
+  ok    /v1/cycle/prove (ring 1, 908 tries)
+  ok    /v1/cycle/verify (same-ring + CRT companion)
+  ok    tampered z -> 400 (400)
+  cycle round trip wall time: 1 s
+== result: 10 passed, 0 failed ==
+finished  : 2026-12-10T13:00:48Z
+node stopped (pid 6624)

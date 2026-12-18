@@ -1,0 +1,12 @@
+== ECyc-L1 benchmarks (deterministic seeds, single thread) ==
+ECyc-SIS v3 sign (SigJson)           p50    3.229 ms   p95    3.311 ms   p99    4.411 ms   (min    3.194, max    4.411, n=50)
+   wire sizes: sig pk 8061 B  r_hi 3632 B  z 25322 B  (sig total 37035 B)
+ECyc-SIS v3 verify (certified path)  p50    8.483 ms   p95    9.529 ms   p99    9.714 ms   (min    8.252, max    9.714, n=50)
+txid (canonical JSON + sha256d)      p50    0.003 ms   p95    0.003 ms   p99    0.016 ms   (min    0.003, max    0.016, n=50)
+tx author verify (incl. txid)        p50    9.121 ms   p95   10.059 ms   p99   16.526 ms   (min    8.231, max   16.526, n=50)
+   wire size: full signed tx JSON 37149 B
+l2 merkle root (64 leaves)           p50    0.089 ms   p95    0.112 ms   p99    0.115 ms   (min    0.084, max    0.115, n=50)
+l2 exit proof verify (64-leaf tree)  p50    0.006 ms   p95    0.006 ms   p99    0.006 ms   (min    0.006, max    0.006, n=50)
+state root (200 accounts + tables)   p50    0.076 ms   p95    0.105 ms   p99    0.112 ms   (min    0.075, max    0.112, n=50)
+block hash (core canonical)          p50    0.007 ms   p95    0.010 ms   p99    0.011 ms   (min    0.006, max    0.011, n=50)
+throughput:    299.6 signs/s      116.0 verifies/s (single core)

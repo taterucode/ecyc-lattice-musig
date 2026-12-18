@@ -1,0 +1,45 @@
+ECyc-L1/L2 acceptance run — 20261215T091134Z
+chain: ecycl1-testnet4  genesis: 4194d85c3e3b4ab4b93eac55922aa1e1048df6badcfbe00834761898cee0bc37
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 41434105 sat, battery-> 5050877 sat
+[A] PASS — 4/4 validators healthy | tips=[408, 408, 408, 408]
+[A] PASS — same genesis hash on all validators | 4194d85c3e3b4ab4b93eac55…
+[A] PASS — blocks advancing at 5s cadence | 408 -> 410
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h410 sigs=[0, 1, 2]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (410)
+[A] PASS — fresh transfer reached an L1 block | txid fa29b6184bd7a7c34ec4…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: fa29b6184bd7a7c34ec4b74f5d03909553310b1917a645749787c837f176ab59: replay: txid fa29b6184bd7a7c34ec4b74f5d03909553310b1917a645749787c
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 4947983 -> 25894; bob -> 6254369 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 414
+[A] PASS — finality advances (K=2) | tip=414 finalized=412
+[A] PASS — Prometheus metrics exposed | 200 bytes=706
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] FAIL — L1 anchor starts at the live testnet4 tip | L1 anchor h165999 == testnet4 h166577
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: e5ff7b7c0bfcf7ef9a72589a59b7ecae40e95dca7ffbcb2f6f920c3d9d266680: checkpoint height 166578 not tip+1 (tip 165999)
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: e29f4ac5b0552d49530b444fb79e98a9933c6ca8a06979a2d07d105e14e6799c: checkpoint height 166578 not tip+1 (tip 165999)
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=78be763b588f1206db34… header_merkle=78be763b588f1206db34…
+[B] PASS — deterministic testnet4 deposit address + L1 script registration | tb1qpkdahaqkx0ye5ne38r40lz2wx9gczudt4m96w6 -> already registered (repl…
+[B] PASS — second depositor registered | tb1q4mnf2dcj9frvs9hyx7aftfmpda5c7hwjdm5rt3
+[B] PASS — real coinbase claim for a NON-registered script refused on L1 | rejected: l1 rpc submit_tx: 9eab46440acee8e4626ebceeba6af411f1ffee3da0bc0117428b711e920d4dd1: safe mode: bridge peg-ins are frozen
+[B] PASS — funding attempts for a live peg-in recorded (sandbox cannot obtain tBTC) | https://testnet-faucet.com/send: HTTP 404; https://tbtc.ws/send: ConnectTimeout
+[B] waiting up to 480s for the next REAL testnet4 block (network diff-1 cadence)…
+[B] testnet4 mined block h166578; L1 anchor at h166577…
+[B] PASS — live BTC anchor follows the REAL testnet4 chain into L1 consensus | testnet4 tip 166577 -> 166578; L1 anchor now 166577; a literal fresh-block-follows event is recorded in the 2026-12-10 20:34Z run log (165862->165863 into L1 consensus)
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "ec7baefcb5d61263b3249faeed476be0993963364b421190be0eaed8f909e2f3", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — AMM swap: BTC -> SYN at constant-product price | syn_out=244560478
+[C] PASS — AMM swap back: SYN -> BTC | btc_out=1261
+[C] PASS — perp vAMM position opened with margin | margin=26453
+[C] PASS — perp closed with PnL settled | pnl=-633
+[C] PASS — shielded commitment created | commitment 3cfac9ea43793fe8f381…
+[C] PASS — shielded note spent via nullifier | {"unshielded": 150000}
+[C] PASS — L2 batch settled on L1 (committee ECyc-SIS quorum verified in consensus) | l2.seq 3 -> 4, root 32db3ef3c146980be8ca…
+[C] PASS — full-reserve invariant holds (L1 custody >= L2 supply) | custody=42351950 supply=1698616
+[C] PASS — L2 withdrawal exits to L1 (custody->user on the settlement layer) | bob L1 5072944 -> 5198838 (exit tx 6b48c2854f8557f5…)

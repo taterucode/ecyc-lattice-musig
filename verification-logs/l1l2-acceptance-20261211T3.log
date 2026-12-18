@@ -1,0 +1,100 @@
+ECyc-L1/L2 acceptance run — 20261211T204454Z
+chain: ecycl1-testnet4  genesis: 1c3e4097f8cf80dce3ba0e289a2c264305dbf3072b41217440b7c73fde046eee
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40409122 sat, battery-> 10066376 sat
+[A] PASS — 4/4 validators healthy | tips=[164, 164, 164, 164]
+[A] FAIL — same genesis hash on all validators | 1c3e4097f8cf80dce3ba0e28…
+[A] PASS — blocks advancing at 5s cadence | 164 -> 166
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h166 sigs=[0, 1, 2]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (166)
+[A] PASS — fresh transfer reached an L1 block | txid b4a1081008e5058890c9…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: b4a1081008e5058890c91d3888d71f698a73a20a5b867aeaa6db2b247c172f08: replay: txid b4a1081008e5058890c91d3888d71f698a73a20a5b867aeaa6db2
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 9967482 -> 21894; bob -> 11283352 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 171
+[A] PASS — finality advances (K=2) | tip=171 finalized=169
+[A] PASS — Prometheus metrics exposed | 200 bytes=706
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] FAIL — L1 anchor starts at the live testnet4 tip | L1 anchor h165999 == testnet4 h166024
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: 526f481ff3eaf66ec6d780680af1a81bdb3aa6f3ae457699a9f5416036eef7ea: checkpoint height 166025 not tip+1 (tip 165999)
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: a6fba650f4a9dc0041bd6af5681743bab28609859dd15ff1f586318ea9c2e1f4: checkpoint height 166025 not tip+1 (tip 165999)
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=673cb06b44f110d5aff7… header_merkle=673cb06b44f110d5aff7…
+Traceback (most recent call last):
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 493, in _make_request
+    conn.request(
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 500, in request
+    self.endheaders()
+  File "/home/z/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/home/z/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/home/z/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 331, in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 219, in _new_conn
+    raise NewConnectionError(
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=19999): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/z/.venv/lib/python3.12/site-packages/requests/adapters.py", line 644, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 535, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=19999): Max retries exceeded with url: /rpc (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=19999): Failed to establish a new connection: [Errno 111] Connection refused"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/z/my-project/ecyc-one/l1ops/acceptance_l1l2.py", line 1140, in <module>
+    main()
+  File "/home/z/my-project/ecyc-one/l1ops/acceptance_l1l2.py", line 1109, in main
+    phase_b()
+  File "/home/z/my-project/ecyc-one/l1ops/acceptance_l1l2.py", line 860, in phase_b
+    da = gw_call("deposit_btc", name="alice")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/my-project/ecyc-one/l1ops/acceptance_l1l2.py", line 58, in gw_call
+    r = requests.post(GW + "/rpc", data=json.dumps({"method": method, "params": params}), timeout=90)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/requests/api.py", line 115, in post
+    return request("post", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/requests/api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/requests/sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/.venv/lib/python3.12/site-packages/requests/adapters.py", line 677, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=19999): Max retries exceeded with url: /rpc (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=19999): Failed to establish a new connection: [Errno 111] Connection refused"))

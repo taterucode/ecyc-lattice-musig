@@ -1,0 +1,86 @@
+{
+ "A4": {
+  "model": "ADPS16 m* sub-dimension, c=4.15",
+  "g65488": [
+   167.70617880321424,
+   574.336228778131
+  ],
+  "g32744": [
+   191.4492677960202,
+   655.6481773836308
+  ],
+  "retraction": "R4 dispute was estimator bug (fixed-n); Dilithium-2 cross-check retracted (circular)"
+ },
+ "params": {
+  "s": 6,
+  "l": 16,
+  "d": 256,
+  "box": 320000,
+  "sn_quorum": 1,
+  "beta": 24,
+  "beta_fixed": 120,
+  "d_hd_max": 4,
+  "m_final": 960000,
+  "nu": 128,
+  "key_model": "by-role: quorum=secret-seed ternary per-validator keys + signer_bitmap; fixed-key=additive+zero-sum blinding"
+ },
+ "B1": {
+  "gamma": 1920000,
+  "cl": 233.10246678590562,
+  "qu": 211.54847156940068,
+  "beta": 798.2961191298139,
+  "mstar": 3695.1555969883852,
+  "cushion30": 203.10246678590562
+ },
+ "B2": {
+  "gamma": 960000,
+  "cl": 258.37398332856395,
+  "qu": 234.48323829475842,
+  "beta": 884.8424086594657,
+  "mstar": 3840.023123422387
+ },
+ "B6": {
+  "p1": 0.9999250057417479,
+  "p_party": 0.7355123111432904,
+  "p_attempt": 0.39789624372688487,
+  "p_session": 1.0,
+  "nu": 128,
+  "beta": 24,
+  "p_coef_mc_real_ternary": 0.99994
+ },
+ "B6_fixed": {
+  "p1": 0.9996251411577828,
+  "p_party": 0.2153028423509491,
+  "p_attempt": 0.00998043084599334,
+  "p_session": 0.994116782330483,
+  "beta": 120,
+  "nu_fixed": 512,
+  "nu128_insufficient": 0.723048495189767
+ },
+ "B4_validators 3-of-4": 55.357031650352326,
+ "B4_committee 3-of-4": 55.357031650352326,
+ "B4_peg-out 2-of-3": 62.357031650352326,
+ "B5": {
+  "bound": 960000,
+  "Q": 4608273696973897729
+ },
+ "B7": {
+  "aggregate": 13856,
+  "z": 10752,
+  "r": 3072,
+  "bitmap_bytes": 1,
+  "note": "signer_bitmap adds 1 B (not counted; fits in the SHRINCS margin)"
+ },
+ "B8": {
+  "bad": 0,
+  "sd": 0.0,
+  "interval": "[-(box+beta), +(box+beta)] closed, |z|<=box"
+ },
+ "A1_ge_rejection_bits": -41480.0808219842,
+ "F1": {
+  "legacy_slotpick_rate": 0.9506172839506173,
+  "v52_rate": 0.0,
+  "scheme": "by-role keys: quorum=secret-seed ternary; fixed-key=additive+zero-sum blinding"
+ },
+ "verdict": "ALL PASS"
+}

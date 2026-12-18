@@ -1,0 +1,31 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["4c3ae537b9db9233.olean"],
+  "m": false,
+  "i": "266597ce99fffe57.ilean",
+  "c": "b75982e1d4dc84d4.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean /home/z/my-project/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /home/z/my-project/ecyc-one/lean/Ecyc/Reserve.lean -o /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Reserve.olean -i /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Reserve.ilean -c /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Reserve.c --setup /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Reserve.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["ecyc/Ecyc:extraDep", [["@ecyc:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["Ecyc.Anchor transitive imports (legacy)", "afa3587324dde420"],
+      ["Ecyc.Anchor:importAllArts", "dea54cde04266a98"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/home/z/my-project/ecyc-one/lean/Ecyc/Reserve.lean", "31c31b146c3df046"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Ecyc.Reserve", "fe668c69c717b235"],
+  ["Package.id?: (some ecyc)", "462ec514038289e3"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "cc56937b68cdb454"}

@@ -1,0 +1,19 @@
+[package]
+name = "ecyc-obf"
+version = "0.1.0"
+edition = "2021"
+description = "Noise-free depth-2 threshold circuit obfuscator: Layer-1 hidden threshold gates whose colliding collision-fiber keys share one frozen public key P (A·x_j = P via planted kernel vectors and their zero-multiplication monomial shifts σ_k), evaluated inside the centered HighBits_α chamber slack r_0, with a Layer-2 linear z_agg top gate."
+license = "MIT"
+
+[dependencies]
+ecyc-ring = { path = "../ecyc-ring" }
+ecyc-cycle = { path = "../ecyc-cycle" }
+blake3 = { workspace = true }
+subtle = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[[bench]]
+name = "obf"
+harness = false

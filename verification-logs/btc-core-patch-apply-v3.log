@@ -1,0 +1,31 @@
+== ECyc-SIS v3 -> Bitcoin Core integration patch: dry-run + apply record ==
+Thu Dec 10 08:06:50 UTC 2026
+pinned commit: 75d50cb Merge bitcoin/bitcoin#34879: wallet, test: remove unnecessary node restart from wallet_reindex
+v3 profile: s=3, ell=16 (SECURITY_ESTIMATES.md section 8)
+
+--- pristine check ---
+--- git apply --check (dry run) ---
+Checking patch src/CMakeLists.txt...
+Checking patch src/crypto/CMakeLists.txt...
+Checking patch src/crypto/blake3/blake3.c...
+Checking patch src/crypto/blake3/blake3.h...
+Checking patch src/crypto/blake3/blake3_dispatch.c...
+Checking patch src/crypto/blake3/blake3_impl.h...
+Checking patch src/crypto/blake3/blake3_portable.c...
+Checking patch src/script/ecyc_sis.cpp...
+Checking patch src/script/ecyc_sis.h...
+dry-run exit: 0
+
+--- git apply (real) ---
+/home/z/my-project/ecyc-sis/btc-port/bip-ecyc-integration.patch:1194: trailing whitespace.
+#if !defined(BLAKE3_USE_NEON) 
+/home/z/my-project/ecyc-sis/btc-port/bip-ecyc-integration.patch:1279: trailing whitespace.
+// when x is 0. 
+warning: 2 lines add whitespace errors.
+apply exit: 0
+
+--- post-apply object-compile of the TU in-tree ---
+object compile OK (14224 bytes)
+
+--- idempotency (already applied -> must fail) ---
+error: patch failed: src/CMakeLists.txt:78

@@ -1,0 +1,6 @@
+ECyc-L1/L2 acceptance run — 20261216T001454Z
+chain: ecycl1-testnet4  genesis: a0971147085cfda11f1fee5f6eb218785f9cdf9930998cc4a59b67e7f8f33f8b
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] rebalanced from bob: custody-> 40000000 sat, battery-> 80478 sat

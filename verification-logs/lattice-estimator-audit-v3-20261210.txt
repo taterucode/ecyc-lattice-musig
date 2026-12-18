@@ -1,0 +1,27 @@
+== ECyc-SIS v3 profile security audit (s=3, ℓ=16) ==
+-- rewind forgery, ring q1 (γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] 2^174.3
+   BDGL16 (sieve, classical)              [gsa] 2^210.3
+   MATZOV21 (maintained default)          [gsa] 2^205.1
+-- rewind forgery, ring q2 (γ=65488)
+   ADPS16 (core-SVP 2016 classical)       [gsa] 2^174.3
+   BDGL16 (sieve, classical)              [gsa] 2^210.3
+   MATZOV21 (maintained default)          [gsa] 2^205.1
+-- direct forgery, ring q1 (γ=32744)
+   ADPS16 (core-SVP 2016 classical)       [gsa] 2^206.2
+   BDGL16 (sieve, classical)              [gsa] 2^241.2
+   MATZOV21 (maintained default)          [gsa] 2^235.5
+-- direct forgery, ring q2 (γ=32744)
+   ADPS16 (core-SVP 2016 classical)       [gsa] 2^206.2
+   BDGL16 (sieve, classical)              [gsa] 2^241.2
+   MATZOV21 (maintained default)          [gsa] 2^235.5
+-- CRT companion forgery (mod Q, γ=65488)
+-- key recovery, ternary x (γ=1)
+-- key recovery, CRT-combined ternary (γ=1)
+-- obfuscator collision-fiber shift (γ=2)
+
+== manual (β, d) grid over cost_infinity (LGSA, ADPS16) ==
+   rewind q1: min = 2^167.9  β = 575  d = 4096   (3s)
+   direct q1: min = 2^191.3  β = 655  d = 4096   (3s)
+
+written: /home/z/my-project/ecyc-sis/verification-logs/lattice-estimator-audit-v3.txt

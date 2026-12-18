@@ -1,0 +1,24 @@
+ECyc-L1/L2 acceptance run — 20261215T084923Z
+chain: ecycl1-testnet4  genesis: ee064275984a9013c3aba891cdb897c4af62cc76d52438581ab2c8769dae7b3e
+
+========== PHASE A — L1 safety battery ==========
+[A] battery sacrificial wallet: 73caba2a03d08bdb3b9df0f02ecd4682615c694c
+[A] PASS — 4/4 validators healthy | tips=[145, 145, 145, 145]
+[A] PASS — same genesis hash on all validators | ee064275984a9013c3aba891…
+[A] PASS — blocks advancing at 5s cadence | 145 -> 147
+[A] PASS — fresh block carries >=3 distinct ECyc-SIS validator signatures | h147 sigs=[0, 1, 3]
+[A] PASS — garbage block rejected by import | rejected: l1 rpc push_block: height 99999 != tip+1 (147)
+[A] PASS — fresh transfer reached an L1 block | txid c536afcd3be09ba3c152…
+[A] PASS — replayed included transfer rejected | rejected: l1 rpc submit_tx: c536afcd3be09ba3c152f21709ad2b7122a0757895be6fa05d44f0564dfa6a44: replay: txid c536afcd3be09ba3c152f21709ad2b7122a0757895be6fa05d44f
+[A] PASS — tampered ECyc-SIS signature rejected | rejected: l1 rpc submit_tx: 9c824cfd8c7c9c6855e9d28ab0aa20570a113c247535caf80faf0fb594771327: invalid ECyc-SIS signature over txid
+[A] PASS — non-minimal tx type rejected with the design message | rejected: l1 rpc submit_tx: 7dc8caf869b38614f5cef3f2bbebf976850710846e950f067b9135b7c613a8b4: unknown tx type 'deploy_uniswap_v4' — L1 is minimal by design; com
+[A] PASS — double-spend: at most ONE of the two conflicting transfers applied | battery 6106929 -> 24563; bob -> 11280683 (conflict resolved, never double-applied)
+[A] PASS — validator restart reloads the chain from disk (no data loss) | val3 back at tip 152
+[A] PASS — finality advances (K=2) | tip=152 finalized=150
+[A] PASS — Prometheus metrics exposed | 200 bytes=706
+
+========== PHASE B — Bitcoin testnet4 plug-in (live) ==========
+[B] FAIL — L1 anchor starts at the live testnet4 tip | L1 anchor h165999 == testnet4 h166576
+[B] PASS — fabricated BTC header rejected by L1 consensus | rejected: l1 rpc submit_tx: 37597740d4962a712b8f08c685dc132b63fb833f0aca6a5585da5e2953e17d47: checkpoint height 166577 not tip+1 (tip 165999)
+[B] PASS — re-anchored real header (already-anchored tip) rejected | rejected: l1 rpc submit_tx: 1d16555a76086a545314bf24e5981e13f6e634d71b20a7b0b4f9142c2ac33488: checkpoint height 166577 not tip+1 (tip 165999)
+[B] PASS — SPV merkle folds a REAL testnet4 coinbase proof to the REAL header root | root=8bae61148f75230cb538… header_merkle=8bae61148f75230cb538…

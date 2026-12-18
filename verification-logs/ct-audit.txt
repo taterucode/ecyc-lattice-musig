@@ -1,0 +1,33 @@
+== static constant-time scan: control-flow classification ==
+   BRANCH-FREE            1
+   KEY                    6
+   NONCE                  4
+   ONETIME                4
+   PUBLIC                98
+
+== KEY-class findings (each was manually reviewed) ==
+   ecyc-obf/src/lib.rs:345 in verify  [KEY]  if ev.gate_evals.len() != self.gates.len() {
+   ecyc-ring/src/lib.rs:156 in is_prime  [KEY]  if x == 1 || x == n - 1 {
+   ecyc-ring/src/lib.rs:161 in is_prime  [KEY]  if x == n - 1 {
+   ecyc-ring/src/lib.rs:522 in ternary_mul_sparse  [KEY]  let term = if k >= i { x[k - i] } else { -x[k - i + D] };
+   ecyc-ring/src/lib.rs:540 in ternary_mul_sparse_exact  [KEY]  let term = if k >= i { x[k - i] } else { -x[k - i + D] };
+   ecyc-ring/src/lib.rs:825 in chamber_decomposition_is_canonical_and_unique  [KEY]  if x > p.q - 1 - p.alpha / 2 && decompose_chamber(x, p).0 == p.m_buckets {
+
+== manual review of the 6 lexical KEY hits (data-flow read of the source) ==
+1. ecyc-obf:345  `ev.gate_evals.len() != self.gates.len()` — gate COUNT,
+   public structural data.                                       -> PUBLIC
+2. ecyc-ring:156,161 (is_prime) — Miller-Rabin witness `x`, name
+   collision with the secret key x.                              -> PUBLIC
+3. ecyc-ring:522,540 (ternary_mul_sparse[_exact]) — branch condition
+   `k >= i` is on PUBLIC loop indices; both arms are one array read
+   of x (secret VALUES flow, no content-dependent branch; equal cost
+   arms).                                                        -> OK (value flow)
+4. ecyc-ring:825 — canonical-uniqueness TEST helper.             -> TEST
+
+CONCLUSION: zero long-term-key-controlled branches on any production
+code path. Secret control flow that remains:
+  * the rejection-sampling exit (branch-free flag via subtle) — its
+    distribution is provably key-independent (RejectionUniformity.lean),
+  * the obfuscator's packing accept (nonce remainder; its distribution
+    is identical for both fired-bit values by translation),
+  * one-time setup branches (keygen/compile) before interaction.

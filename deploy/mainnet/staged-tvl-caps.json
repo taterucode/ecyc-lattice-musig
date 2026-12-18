@@ -1,0 +1,9 @@
+{
+  "note": "Staged BTC exposure caps (paper Table 8 / runbook deposit circuit breaker). The gateway enforces the current cap at its single deposit entry point (ECYC_TVL_CAP_SATS); raising the cap is a gateway config change, never a consensus change. The custody >= supply reserve invariant is enforced IN CONSENSUS on every supply-attesting batch, independent of the cap.",
+  "caps_sats": [
+    { "from_utc": "2026-12-25", "cap_btc": 2.0,  "cap_sats": 200000000 },
+    { "from_utc": "2027-01-25", "cap_btc": 10.0, "cap_sats": 1000000000 },
+    { "from_utc": "2027-02-25", "cap_btc": 50.0, "cap_sats": 5000000000 }
+  ],
+  "enforcement": "gateway single deposit entry; consensus reserve invariant independent"
+}

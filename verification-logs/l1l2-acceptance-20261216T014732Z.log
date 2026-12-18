@@ -1,0 +1,19 @@
+
+========== PHASE C — L2 settlement, DeFi, full-reserve exit ==========
+[C] PASS — L2 deposit (L1 transfer to custody + L2 credit) | {"l1_transfer_txid": "07542b31cb03285578584b83e399fe3fdb855a0873efb4c56c6f41da9d64e197", "l2": {"accepted": true, "effec
+[C] PASS — L2 transfer alice->bob (instant layer) | {"layer": "L2", "note": "instant on L2; batch settles to L1", "result": {"accepted": true, "effect": {"sent": 
+[C] PASS — multi-source index TWAP committed (sorted samples, sum//len) | twap=50400 commit=982eed2f01b81461…
+[C] PASS — index commitment deterministic (same samples => same commit) | commit 982eed2f01b81461… == original
+[C] PASS — tampered sample list => different commit (samples are bound) | tampered twap=99999
+[C] PASS — options-MM vault deposit (shares 1:1 with cash) | vault_cash 800024 -> 1200024
+[C] PASS — vault quotes a two-sided market (bid < ask, integer premiums) | bid=60997 ask=61003 (stress-coverable OTM strike)
+[C] PASS — call bought from the MM vault at its ask | fills=[{"counterparty": "vault", "premium": 61003, "qty": 2, "series": "C:61000:R6EX", "side": "bid"}]
+[C] PASS — call sold back to the vault at its bid (position nets to 0) | {"accepted": true, "effect": {"fills": [{"counterparty": "vault", "premium": 60997, "qty": 2, "series": "C:610
+[C] PASS — short sale refused when free balance < SPAN worst-case delta | rejected: insufficient margin: SPAN needs 296735 sats, free 246735
+[C] PASS — SPAN-gated short placed once funded (worst-case scan passed) | SPAN delta=296735 sats; short 1 put strike 40440 rests SPAN-gated
+[C] PASS — vault gamma cap: |net inventory| <= cap, remainder rests on book | inventory=10 cap=10 book_asks=1
+[C] PASS — expiry settles at the committed TWAP (call strike 50000 vs twap 50400) | settled=0 twap=50400
+[C] PASS — put at the same strike settles OUT of the money (intrinsic 0) | settled=0
+[C] PASS — short position settles ATOMICALLY at the committed TWAP and is removed | settled=1 positions
+[C] PASS — spot BTC held as a portfolio margin asset (SPAN grid covers it) | margin 0 -> 20 sats, spot=1100166 vault cash
+[C] PASS — vault withdrawal redeems shares 1:1 (no locked LP funds) | redeemed=100000

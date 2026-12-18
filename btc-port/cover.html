@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  @page { size: 794px 1123px; margin: 0; }
+  :root {
+    --c-bg: #f5f5f6;
+    --c-accent: #388db8;
+    --c-text: #1d1f21;
+    --c-muted: #6f7578;
+    --c-mid: #4e636e;
+    --c-surface: #e5e9ea;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    width: 794px; height: 1123px;
+    background: var(--c-bg);
+    font-family: 'Inter', sans-serif;
+    color: var(--c-text);
+  }
+  @media screen {
+    html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+    body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.15); }
+  }
+  .cover { width: 794px; height: 1123px; position: relative; }
+
+  /* Layer 1 - background grid, 2% opacity, clipped */
+  .layer1 { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(78,99,110,0.05) 0.5px, transparent 0.5px),
+      linear-gradient(to bottom, rgba(78,99,110,0.05) 0.5px, transparent 0.5px);
+    background-size: 50px 50px;
+  }
+
+  /* Layer 2 - structure: thick left anchor line */
+  .layer2 { position: absolute; inset: 0; z-index: 2; }
+  .anchor {
+    position: absolute; left: 95px; top: 112px; bottom: 112px;
+    width: 6px; background: var(--c-accent);
+  }
+
+  /* Layer 3 - content (left edge = 0.12*W + 30 = 125px) */
+  .layer3 { position: absolute; inset: 0; z-index: 3; }
+  .kicker {
+    position: absolute; left: 145px; top: 168px;
+    font-size: 16pt; font-weight: 400; letter-spacing: 3pt;
+    text-transform: uppercase; color: var(--c-muted); opacity: 0.75;
+  }
+  .title {
+    position: absolute; left: 145px; top: 268px;
+    font-family: 'Playfair Display', serif;
+    font-size: 54pt; font-weight: 900; line-height: 1.15;
+    color: var(--c-text); max-width: 580px;
+  }
+  .summary {
+    position: absolute; left: 145px; top: 560px;
+    font-size: 16.5pt; font-weight: 300; line-height: 1.6;
+    color: var(--c-text); opacity: 0.85; max-width: 430px;
+  }
+  .meta {
+    position: absolute; left: 145px; top: 842px;
+    font-size: 18pt; font-weight: 400; color: var(--c-mid); line-height: 1.55;
+  }
+  .meta .pin { font-size: 14pt; color: var(--c-muted); }
+  .footer {
+    position: absolute; left: 145px; bottom: 132px;
+    font-size: 16pt; font-weight: 400; letter-spacing: 3pt;
+    text-transform: uppercase; color: var(--c-muted); opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <div class="layer1"><div class="grid"></div></div>
+    <div class="layer2"><div class="anchor"></div></div>
+    <div class="layer3">
+      <div class="kicker">Port &middot; Security Revision &middot; Live-Data Measurements</div>
+      <div class="title">ECyc-SIS<br>on Bitcoin<br>Core</div>
+      <div class="summary">
+        The verification path ported to a Core-shaped translation unit,
+        cross-checked against the Rust engine, re-audited after the
+        parameter revision that fixed the security boundary, and
+        measured against a timestamped snapshot of the live chain.
+      </div>
+      <div class="meta">
+        ECyc-SIS Project<br>
+        10 December 2026<br>
+        <span class="pin">v3 profile (s=3, &#8467;=16) &middot; block 979,522 &middot; pin 75d50cb2</span>
+      </div>
+      <div class="footer">Security Boundary: Fixed &middot; Recorded</div>
+    </div>
+  </div>
+</body>
+</html>

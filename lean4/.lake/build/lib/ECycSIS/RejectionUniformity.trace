@@ -1,0 +1,5 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/build/lib LD_LIBRARY_PATH= /home/z/.elan/toolchains/leanprover--lean4---v4.14.0/bin/lean -DautoImplicit=false ././././ECycSIS/RejectionUniformity.lean -R ./././. -o ././.lake/build/lib/ECycSIS/RejectionUniformity.olean -i ././.lake/build/lib/ECycSIS/RejectionUniformity.ilean -c ././.lake/build/ir/ECycSIS/RejectionUniformity.c --json",
+   "level": "trace"}],
+ "depHash": "684692937767325841"}

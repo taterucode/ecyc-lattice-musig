@@ -1,0 +1,23 @@
+ECyc-L1/L2 acceptance run — 20261211T123711Z
+chain: ecycl1-testnet4  genesis: 9877583084d87e7097bd159fac6b81f6100f677b3302e3f9d3e8efe0935c0246
+
+========== PHASE F — Gate 1: forced exits, slashing, failover ==========
+[F] PASS — gateway exposes L2 settle-staleness advisory | staleness=2 blocks
+[F] PASS — settled L2 batch carries an account-tree merkle root | merkle=5d978dbd905895270b976f74…
+[F] PASS — valid forced exit pays out on L1 (custody -> exiter) | alice 9507369 -> 10000000 (492631 sats, l2_seq=1)
+[F] FAIL — double forced exit rejected (nullifier) | rejected: l1 rpc submit_tx: febc15ab5953b420869cb18e26748460f3bea03d660ceca7ba8491acd21eac9b: replay: txid febc15ab5953b420869cb18e26748460f3bea03d660ceca7ba849
+[F] FAIL — tampered forced-exit proof rejected | rejected: l1 rpc submit_tx: febc15ab5953b420869cb18e26748460f3bea03d660ceca7ba8491acd21eac9b: replay: txid febc15ab5953b420869cb18e26748460f3bea03d660ceca7ba849
+[F] PASS — L1-verifiable equivocation slashing pays the bounty | val0 slashed 200000 sats to the evidence submitter (5ae842175b336a6d…)
+[F] FAIL — double slashing of the same validator rejected | rejected: l1 rpc submit_tx: b99b544a75f039fba357124f9b7acbac5a74c55f624797bca5f3efee199894f9: sig_a signature invalid
+[F] PASS — backup sequencer promotes after primary death (lease expiry) | backup acting on :19901 after promotion window
+[F] PASS — acting backup settles a batch on L1 | l2.seq 1 -> 2
+[F] PASS — primary sequencer restored after the drill | primary back on :19900 holding the lease
+
+========== PHASE G — Gate 2: ladder, proof-gated upgrades, safe mode ==========
+[G] PASS — challenge-cli lists the 4-tier ladder | chain safe_mode = False  locks = []
+[G] FAIL — tier-0 SIS solved by the CLI's LLL attack | solver output: solving tier 0: n=64 k=2 q=7681 beta=12 (LLL)…
+witness: max|z|=3 beta=12 verify=valid SIS witness Traceback (most recent call last):
+  File "/home/z/my-project/ecyc-one/l1ops/../challenge-cli/challenge_cli.py", line 29
+[G] FAIL — tier-1 warmup-bkz resists the LLL budget (as calibrated) | not solved within the CLI's LLL budget — by design
+[G] PASS — proof-gated upgrade registered with a deposit + deterministic timelock | activates_at_h=38
+[G] PASS — premature activation refused (timelock not elapsed) | upgrade still pending inside the window

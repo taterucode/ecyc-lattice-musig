@@ -1,0 +1,56 @@
+{
+ "A4": {
+  "dilithium2_cl": 125.30858045104742,
+  "dilithium2_ok": true,
+  "s3_solver": [
+   364.2897015683421,
+   416.3997839301697
+  ],
+  "s3_anchors": [
+   167.6,
+   191.3
+  ],
+  "dispute": "audit anchors are not 2016-estimate outputs; spread model printed, decision on validated grid"
+ },
+ "B1": {
+  "gamma": 1920000,
+  "est16_cl": 412.846261432022,
+  "est16_qu": 374.672120820157,
+  "audit_grid_cl": 52.092553286787705,
+  "bkz_beta": 1413.8570596987056
+ },
+ "B2": {
+  "gamma": 960000,
+  "est16_cl": 478.15215366281944,
+  "est16_qu": 433.93945452276427,
+  "audit_grid_cl": 75.79255328678772,
+  "bkz_beta": 1637.5073755576009
+ },
+ "B6": {
+  "p1": 0.9997750509650157,
+  "p_party": 0.39792374167983047,
+  "p_attempt": 0.06300856007421782,
+  "p_session": 0.9997589207758695,
+  "p_session_beta96": 0.9612516090509209,
+  "nu": 128,
+  "p_coef_mc": 0.999795
+ },
+ "B4_validators 3-of-4": 55.357031650352326,
+ "B4_committee 3-of-4": 55.357031650352326,
+ "B4_peg-out 2-of-3": 62.357031650352326,
+ "B5": {
+  "bound": 960000,
+  "Q": 4608273696973897729
+ },
+ "B7": {
+  "aggregate": 13856,
+  "z": 10752,
+  "r": 3072
+ },
+ "B8": {
+  "bad": 0,
+  "sd": 0.0
+ },
+ "A1_ge_rejection_bits": -41480.0808219842,
+ "verdict": "ALL PASS"
+}

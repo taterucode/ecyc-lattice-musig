@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="300" viewBox="0 0 860 300" font-family="ui-monospace,monospace">
+  <defs>
+    <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 z" fill="#7aa2f7"/>
+    </marker>
+  </defs>
+  <rect width="860" height="300" fill="#0b0e14"/>
+  <text x="24" y="32" fill="#d7e0ee" font-size="16" font-weight="bold">Peg-in: real Bitcoin PoW → PQ authority (every arrow re-verified in L1 consensus)</text>
+
+  <rect x="24" y="70" width="150" height="64" rx="8" fill="#121826" stroke="#f7768e"/>
+  <text x="38" y="96" fill="#f7768e" font-size="12">testnet4 tx</text>
+  <text x="38" y="114" fill="#9aa7bd" font-size="11">pays the registered</text>
+  <text x="38" y="126" fill="#9aa7bd" font-size="11">deposit script</text>
+
+  <rect x="212" y="70" width="170" height="64" rx="8" fill="#121826" stroke="#f7768e"/>
+  <text x="226" y="96" fill="#f7768e" font-size="12">real header</text>
+  <text x="226" y="114" fill="#9aa7bd" font-size="11">PoW · linkage · BIP-94</text>
+  <text x="226" y="126" fill="#9aa7bd" font-size="11">bits/20-min/retarget</text>
+
+  <rect x="420" y="70" width="180" height="64" rx="8" fill="#121826" stroke="#7aa2f7"/>
+  <text x="434" y="96" fill="#7aa2f7" font-size="12">btc_checkpoint</text>
+  <text x="434" y="114" fill="#9aa7bd" font-size="11">tip+1 only; anchoring is</text>
+  <text x="434" y="126" fill="#9aa7bd" font-size="11">permissionless + objective</text>
+
+  <rect x="638" y="70" width="198" height="64" rx="8" fill="#121826" stroke="#9ece6a"/>
+  <text x="652" y="96" fill="#9ece6a" font-size="12">pegin_claim</text>
+  <text x="652" y="114" fill="#9aa7bd" font-size="11">txid recomputed · merkle fold</text>
+  <text x="652" y="126" fill="#9aa7bd" font-size="11">script == registered · nullifier</text>
+
+  <path d="M174 102 L212 102" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar2)"/>
+  <path d="M382 102 L420 102" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar2)"/>
+  <path d="M600 102 L638 102" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar2)"/>
+
+  <rect x="420" y="180" width="180" height="56" rx="8" fill="#121826" stroke="#7aa2f7"/>
+  <text x="434" y="204" fill="#7aa2f7" font-size="12">L1 account</text>
+  <text x="434" y="222" fill="#9aa7bd" font-size="11">pegged BTC under an</text>
+  <text x="434" y="234" fill="#9aa7bd" font-size="11">ECyc-SIS key</text>
+  <path d="M737 134 L600 200" stroke="#9ece6a" stroke-width="2" marker-end="url(#ar2)"/>
+
+  <text x="24" y="204" fill="#9aa7bd" font-size="12">coins on Bitcoin stay put;</text>
+  <text x="24" y="222" fill="#9aa7bd" font-size="12">the moment they arrive here,</text>
+  <text x="24" y="240" fill="#9aa7bd" font-size="12">they are PQ property.</text>
+  <text x="24" y="272" fill="#565f89" font-size="11">peg-out mirrors this: L1-finalized intent (K=2) → BIP-143-signed testnet4 payout (KAT-pinned against the BIP-143 doc vector)</text>
+</svg>

@@ -1,0 +1,31 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["817b990f78051cba.olean"],
+  "m": false,
+  "i": "996b3113cd7a6a1c.ilean",
+  "c": "f115259d43b535d2.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean /home/z/my-project/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /home/z/my-project/ecyc-one/lean/Ecyc/Replay.lean -o /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Replay.olean -i /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Replay.ilean -c /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Replay.c --setup /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Replay.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["ecyc/Ecyc:extraDep", [["@ecyc:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["Ecyc.Model transitive imports (legacy)", "00000000000006bb"],
+      ["Ecyc.Model:importAllArts", "c1335ae7d1f63d9d"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/home/z/my-project/ecyc-one/lean/Ecyc/Replay.lean", "be5d29f4aecaf08d"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Ecyc.Replay", "e0fa7cc0d28fd7bb"],
+  ["Package.id?: (some ecyc)", "462ec514038289e3"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "cad58fca359ec48b"}

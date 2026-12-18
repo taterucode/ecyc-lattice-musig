@@ -1,0 +1,5 @@
+== Lean re-certification build (recovered sources + v3 instantiations) ==
+Thu Dec 10 08:59:19 UTC 2026
+toolchain: leanprover/lean4:v4.14.0
+Build completed successfully.
+exit: 0

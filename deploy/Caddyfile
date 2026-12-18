@@ -1,0 +1,30 @@
+# Caddy reverse proxy for ECyc-SIS production.
+#
+# Automatic HTTPS: Caddy obtains and renews certificates for $DOMAIN
+# (set in compose.prod.yml) from Let's Encrypt. No certbot, no cron.
+#
+# What this file protects against:
+#   - oversized request bodies (transcripts are ~8-50 KB; the caps give
+#     a 20x margin while blocking abuse)
+#   - missing security headers
+#   - TLS downgrade (HTTP redirects, HSTS after first visit)
+
+{$DOMAIN} {
+	encode gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# the node serves everything: / (demo), /health, /v1/cycle/*,
+	# /v1/obf/*, /metrics
+	reverse_proxy ecyc-sis:8080
+}

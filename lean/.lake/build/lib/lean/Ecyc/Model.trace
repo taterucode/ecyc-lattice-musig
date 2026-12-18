@@ -1,0 +1,29 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["5a6b28e265f88cef.olean"],
+  "m": false,
+  "i": "84aecccd091a6d6e.ilean",
+  "c": "66a8683e831a329e.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/ecyc-one/lean/.lake/build/lib/lean /home/z/my-project/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /home/z/my-project/ecyc-one/lean/Ecyc/Model.lean -o /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Model.olean -i /home/z/my-project/ecyc-one/lean/.lake/build/lib/lean/Ecyc/Model.ilean -c /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Model.c --setup /home/z/my-project/ecyc-one/lean/.lake/build/ir/Ecyc/Model.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["ecyc/Ecyc:extraDep", [["@ecyc:extraDep", "00000000000006bb"]]],
+    ["imports", "00000000000006bb"]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/home/z/my-project/ecyc-one/lean/Ecyc/Model.lean", "424f660dff89c326"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Ecyc.Model", "d5db2cab5a7b1df1"],
+  ["Package.id?: (some ecyc)", "462ec514038289e3"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "4da056de496dce96"}

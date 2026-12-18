@@ -1,0 +1,231 @@
+    Finished `bench` profile [optimized] target(s) in 0.05s
+     Running unittests src/lib.rs (target/release/build/ecyc-cycle/e20a18ebcd3eefe6/out/ecyc_cycle-e20a18ebcd3eefe6)
+
+running 6 tests
+test tests::aggregation_with_rogue_key_defense ... ignored
+test tests::cross_ring_witness_and_crt_companion_both_directions ... ignored
+test tests::fasta_matches_reference_keygen ... ignored
+test tests::fs_challenges_are_deterministic_and_domain_separated ... ignored
+test tests::per_prime_companion_is_consistency_only_forgery_demo ... ignored
+test tests::sign_verify_roundtrip_both_rings ... ignored
+
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/cycle.rs (target/release/build/ecyc-cycle/cb14440d1acd83af/out/cycle-cb14440d1acd83af)
+Gnuplot not found, using plotters backend
+Benchmarking sign_one_attempt (R=A·y + z=y+c·x)
+Benchmarking sign_one_attempt (R=A·y + z=y+c·x): Warming up for 3.0000 s
+
+Warning: Unable to complete 100 samples in 5.0s. You may wish to increase target time to 6.6s, enable flat sampling, or reduce sample count to 60.
+Benchmarking sign_one_attempt (R=A·y + z=y+c·x): Collecting 100 samples in estimated 6.5648 s (5050 iterations)
+Benchmarking sign_one_attempt (R=A·y + z=y+c·x): Analyzing
+sign_one_attempt (R=A·y + z=y+c·x)
+                        time:   [1.2831 ms 1.2879 ms 1.2964 ms]
+                        change: [-39.296% -35.022% -30.392%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 8 outliers among 100 measurements (8.00%)
+  2 (2.00%) low mild
+  4 (4.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking verify_same_ring (q1)
+Benchmarking verify_same_ring (q1): Warming up for 3.0000 s
+Benchmarking verify_same_ring (q1): Collecting 100 samples in estimated 5.2957 s (1600 iterations)
+Benchmarking verify_same_ring (q1): Analyzing
+verify_same_ring (q1)   time:   [3.2707 ms 3.2941 ms 3.3243 ms]
+                        change: [-0.2812% +0.4580% +1.3359%] (p = 0.32 > 0.05)
+                        No change in performance detected.
+Found 12 outliers among 100 measurements (12.00%)
+  3 (3.00%) high mild
+  9 (9.00%) high severe
+
+Benchmarking export_witness (exact-Z lifter)
+Benchmarking export_witness (exact-Z lifter): Warming up for 3.0000 s
+Benchmarking export_witness (exact-Z lifter): Collecting 100 samples in estimated 5.1091 s (1000 iterations)
+Benchmarking export_witness (exact-Z lifter): Analyzing
+export_witness (exact-Z lifter)
+                        time:   [5.0915 ms 5.1383 ms 5.1976 ms]
+                        change: [-4.8879% -2.9743% -0.9404%] (p = 0.00 < 0.05)
+                        Change within noise threshold.
+Found 11 outliers among 100 measurements (11.00%)
+  2 (2.00%) high mild
+  9 (9.00%) high severe
+
+Benchmarking verify_in_crt_companion (i128 NTT)
+Benchmarking verify_in_crt_companion (i128 NTT): Warming up for 3.0000 s
+Benchmarking verify_in_crt_companion (i128 NTT): Collecting 100 samples in estimated 5.2012 s (1200 iterations)
+Benchmarking verify_in_crt_companion (i128 NTT): Analyzing
+verify_in_crt_companion (i128 NTT)
+                        time:   [4.3392 ms 4.4016 ms 4.4756 ms]
+                        change: [-29.564% -25.942% -22.090%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 11 outliers among 100 measurements (11.00%)
+  5 (5.00%) high mild
+  6 (6.00%) high severe
+
+Benchmarking full-sign/sign_full_q1 (rejection incl.)
+Benchmarking full-sign/sign_full_q1 (rejection incl.): Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 30.0s. You may wish to increase target time to 36.6s.
+Benchmarking full-sign/sign_full_q1 (rejection incl.): Collecting 10 samples in estimated 36.633 s (10 iterations)
+Benchmarking full-sign/sign_full_q1 (rejection incl.): Analyzing
+full-sign/sign_full_q1 (rejection incl.)
+                        time:   [3.6251 s 3.6460 s 3.6716 s]
+                        change: [-1.2818% -0.3867% +0.6573%] (p = 0.45 > 0.05)
+                        No change in performance detected.
+Found 2 outliers among 10 measurements (20.00%)
+  2 (20.00%) high mild
+
+     Running unittests src/main.rs (target/release/build/ecyc-node/cc3130de2e61237c/out/ecyc_node-cc3130de2e61237c)
+
+running 7 tests
+test tests::full_2cycle_roundtrip_endpoint ... ignored
+test tests::health_returns_200_with_locked_params ... ignored
+test tests::healthcheck_probe_reports_200 ... ignored
+test tests::metrics_expose_and_index ... ignored
+test tests::obf_compile_and_eval_endpoint ... ignored
+test tests::prove_then_verify_endpoint_roundtrip ... ignored
+test tests::verify_rejects_tampered_and_malformed_transcripts ... ignored
+
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/build/ecyc-obf/d78006fdd86fced3/out/ecyc_obf-d78006fdd86fced3)
+
+running 4 tests
+test tests::depth2_majority_policy_accepts_and_rejects ... ignored
+test tests::kernel_is_planted_and_gate_keys_collide_on_frozen_p ... ignored
+test tests::slice_lower_bound_instantiation ... ignored
+test tests::tampered_evaluations_are_rejected ... ignored
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/obf.rs (target/release/build/ecyc-obf/0f92d30b29e0bb1b/out/obf-0f92d30b29e0bb1b)
+Gnuplot not found, using plotters backend
+Benchmarking obf/compile_3gate_policy
+Benchmarking obf/compile_3gate_policy: Warming up for 3.0000 s
+Benchmarking obf/compile_3gate_policy: Collecting 10 samples in estimated 20.132 s (3355 iterations)
+Benchmarking obf/compile_3gate_policy: Analyzing
+obf/compile_3gate_policy
+                        time:   [5.8915 ms 5.9608 ms 6.0284 ms]
+                        change: [-1.2067% -0.2063% +0.8700%] (p = 0.73 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking obf/evaluate+verify_depth2_3gates
+Benchmarking obf/evaluate+verify_depth2_3gates: Warming up for 3.0000 s
+Benchmarking obf/evaluate+verify_depth2_3gates: Collecting 10 samples in estimated 22.095 s (220 iterations)
+Benchmarking obf/evaluate+verify_depth2_3gates: Analyzing
+obf/evaluate+verify_depth2_3gates
+                        time:   [100.73 ms 101.25 ms 101.99 ms]
+                        change: [-3.0641% -0.6634% +1.3546%] (p = 0.62 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+
+     Running unittests src/lib.rs (target/release/build/ecyc-ring/1fa77098582b095f/out/ecyc_ring-1fa77098582b095f)
+
+running 7 tests
+test tests::barrett_reduction_matches_modulo ... ignored
+test tests::chamber_decomposition_is_canonical_and_unique ... ignored
+test tests::galois_automorphisms_are_multiplicative_and_involutive ... ignored
+test tests::locked_primes_are_prime_and_structurally_sound ... ignored
+test tests::ntt_mul_equals_schoolbook_both_rings_and_crt ... ignored
+test tests::psi_tables_self_verify_and_roundtrip ... ignored
+test tests::sparse_ternary_path_equals_schoolbook ... ignored
+
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/ring.rs (target/release/build/ecyc-ring/082763e970730479/out/ring-082763e970730479)
+Gnuplot not found, using plotters backend
+Benchmarking ntt_256_fwd_q1
+Benchmarking ntt_256_fwd_q1: Warming up for 3.0000 s
+Benchmarking ntt_256_fwd_q1: Collecting 100 samples in estimated 5.0007 s (2.0M iterations)
+Benchmarking ntt_256_fwd_q1: Analyzing
+ntt_256_fwd_q1          time:   [2.5301 µs 2.5468 µs 2.5694 µs]
+                        change: [-2.7397% -1.1590% +0.4286%] (p = 0.16 > 0.05)
+                        No change in performance detected.
+Found 3 outliers among 100 measurements (3.00%)
+  1 (1.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking ntt_256_fwd+intt_q1
+Benchmarking ntt_256_fwd+intt_q1: Warming up for 3.0000 s
+Benchmarking ntt_256_fwd+intt_q1: Collecting 100 samples in estimated 5.0140 s (894k iterations)
+Benchmarking ntt_256_fwd+intt_q1: Analyzing
+ntt_256_fwd+intt_q1     time:   [5.5030 µs 5.5449 µs 5.6101 µs]
+                        change: [-3.0025% -1.8189% -0.9661%] (p = 0.00 < 0.05)
+                        Change within noise threshold.
+Found 5 outliers among 100 measurements (5.00%)
+  2 (2.00%) high mild
+  3 (3.00%) high severe
+
+Benchmarking ntt_256_fwd+intt_q2
+Benchmarking ntt_256_fwd+intt_q2: Warming up for 3.0000 s
+Benchmarking ntt_256_fwd+intt_q2: Collecting 100 samples in estimated 5.0079 s (884k iterations)
+Benchmarking ntt_256_fwd+intt_q2: Analyzing
+ntt_256_fwd+intt_q2     time:   [5.6113 µs 5.6725 µs 5.7568 µs]
+                        change: [-0.6067% +1.3051% +4.6240%] (p = 0.34 > 0.05)
+                        No change in performance detected.
+Found 10 outliers among 100 measurements (10.00%)
+  5 (5.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking ntt_256_fwd+intt_crt_i128
+Benchmarking ntt_256_fwd+intt_crt_i128: Warming up for 3.0000 s
+Benchmarking ntt_256_fwd+intt_crt_i128: Collecting 100 samples in estimated 5.1511 s (157k iterations)
+Benchmarking ntt_256_fwd+intt_crt_i128: Analyzing
+ntt_256_fwd+intt_crt_i128
+                        time:   [32.042 µs 32.105 µs 32.172 µs]
+                        change: [+0.1741% +0.4187% +0.6633%] (p = 0.00 < 0.05)
+                        Change within noise threshold.
+Found 10 outliers among 100 measurements (10.00%)
+  7 (7.00%) high mild
+  3 (3.00%) high severe
+
+Benchmarking ntt_mul_256_q1 (a·b)
+Benchmarking ntt_mul_256_q1 (a·b): Warming up for 3.0000 s
+Benchmarking ntt_mul_256_q1 (a·b): Collecting 100 samples in estimated 5.0091 s (606k iterations)
+Benchmarking ntt_mul_256_q1 (a·b): Analyzing
+ntt_mul_256_q1 (a·b)   time:   [8.2796 µs 8.3899 µs 8.5211 µs]
+                        change: [-1.1579% -0.4260% +0.4603%] (p = 0.33 > 0.05)
+                        No change in performance detected.
+Found 12 outliers among 100 measurements (12.00%)
+  7 (7.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking barrett_reduce_u64
+Benchmarking barrett_reduce_u64: Warming up for 3.0000 s
+Benchmarking barrett_reduce_u64: Collecting 100 samples in estimated 5.0000 s (600M iterations)
+Benchmarking barrett_reduce_u64: Analyzing
+barrett_reduce_u64      time:   [8.4128 ns 8.5140 ns 8.6382 ns]
+                        change: [-2.2416% -0.8884% +0.7771%] (p = 0.25 > 0.05)
+                        No change in performance detected.
+Found 17 outliers among 100 measurements (17.00%)
+  3 (3.00%) high mild
+  14 (14.00%) high severe
+
+Benchmarking galois_sigma_5 (zero mults)
+Benchmarking galois_sigma_5 (zero mults): Warming up for 3.0000 s
+Benchmarking galois_sigma_5 (zero mults): Collecting 100 samples in estimated 5.0003 s (35M iterations)
+Benchmarking galois_sigma_5 (zero mults): Analyzing
+galois_sigma_5 (zero mults)
+                        time:   [141.19 ns 141.49 ns 141.83 ns]
+                        change: [-5.0703% -2.6799% -0.8476%] (p = 0.00 < 0.05)
+                        Change within noise threshold.
+Found 8 outliers among 100 measurements (8.00%)
+  3 (3.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking high_bits_poly_256 (ring1)
+Benchmarking high_bits_poly_256 (ring1): Warming up for 3.0000 s
+Benchmarking high_bits_poly_256 (ring1): Collecting 100 samples in estimated 5.0006 s (34M iterations)
+Benchmarking high_bits_poly_256 (ring1): Analyzing
+high_bits_poly_256 (ring1)
+                        time:   [147.94 ns 149.68 ns 151.76 ns]
+                        change: [+8.3081% +9.2261% +10.045%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 10 outliers among 100 measurements (10.00%)
+  2 (2.00%) low mild
+  1 (1.00%) high mild
+  7 (7.00%) high severe
+

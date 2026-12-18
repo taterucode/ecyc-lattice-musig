@@ -1,0 +1,7 @@
+{
+ "round": "1",
+ "fails": [
+  "oracle_replay_verdict"
+ ],
+ "verdict": "RED_SCORE = 1: ['oracle_replay_verdict']"
+}

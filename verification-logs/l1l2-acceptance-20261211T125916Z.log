@@ -1,0 +1,25 @@
+ECyc-L1/L2 acceptance run — 20261211T125916Z
+chain: ecycl1-testnet4  genesis: 9877583084d87e7097bd159fac6b81f6100f677b3302e3f9d3e8efe0935c0246
+
+========== PHASE F — Gate 1: forced exits, slashing, failover ==========
+[F] PASS — gateway exposes L2 settle-staleness advisory | staleness=4 blocks
+[F] PASS — settled L2 batch carries an account-tree merkle root | merkle=6e86e7d8b933f98c8aedf3e4…
+[F] PASS — valid forced exit pays out on L1 (custody -> exiter) | alice 9506044 -> 10000000 (493956 sats, l2_seq=1)
+[F] PASS — identical forced-exit replay rejected | rejected: l1 rpc submit_tx: 9bb886cd5c3211b01b11ef0fbf034d67fdd904531c9ef6a0a19df733631265b0: replay: txid 9bb886cd5c3211b01b11ef0fbf034d67fdd904531c9ef6a0a19df
+[F] PASS — double forced exit rejected (nullifier) | rejected: l1 rpc submit_tx: 6ae1a3e0692521299ec1418ae0ce39a82f0279bf217e50878d1d5942a40c4ba6: L2 balance already exited (nullifier spent)
+[F] PASS — tampered forced-exit proof rejected | rejected: l1 rpc submit_tx: 28be1e3f83688c6ace59a5330ffd25d3844d32030d5a0a065595ce1628e76d03: forced-exit merkle proof does not reach the settled root
+[F] PASS — L1-verifiable equivocation slashing pays the bounty | val0 slashed 293956 sats to the evidence submitter (5ae842175b336a6d…)
+[F] PASS — double slashing of the same validator rejected | rejected: l1 rpc submit_tx: 478484c68f93fb2bbf0410eb4d7b8c48a2af572f60ae88d5d95babd5e9096b3a: validator 0 already slashed
+[F] PASS — backup sequencer promotes after primary death (lease expiry) | backup acting on :19901 after promotion window
+[F] PASS — acting backup settles a batch on L1 | l2.seq 1 -> 2
+[F] PASS — primary sequencer restored after the drill | primary back on :19900 holding the lease
+
+========== PHASE G — Gate 2: ladder, proof-gated upgrades, safe mode ==========
+[G] PASS — challenge-cli lists the 4-tier ladder | chain safe_mode = False  locks = []
+[G] PASS — tier-0 witness verifies offline (consensus mirror) | valid SIS witness
+[G] PASS — tier-0 solved-forgery claim pays the vault | claimant +200000 sats
+[G] PASS — tampered tier-0 witness refused | refusing to submit: row 0: A.z != 0 (mod q)
+[G] PASS — second claim on tier-0 vault rejected (nullifier/vault state) | vault marked claimed after first payout
+[G] PASS — tier-1 warmup-bkz solved and claimed (LLL sufficed) | +800000 sats
+[G] PASS — proof-gated upgrade registered with a deposit + deterministic timelock | activates_at_h=45
+[G] PASS — premature activation refused (timelock not elapsed) | upgrade still pending inside the window

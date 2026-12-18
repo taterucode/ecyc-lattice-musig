@@ -1,0 +1,846 @@
+{
+ "stages": {
+  "live": {
+   "btc": {
+    "mainnet_tip_height": 980354,
+    "mainnet_tip_hash": "000000000000000000019a3971750a1045fd14c21979e72dd8a4b8cc47407e8c",
+    "mainnet_tip_time": 1797388036,
+    "mainnet_tip_txs": 6209,
+    "spot_samples": [
+     [
+      1,
+      "coinbase-spot",
+      44569
+     ],
+     [
+      2,
+      "binance-btcusdt",
+      44632
+     ],
+     [
+      3,
+      "blockchain-info",
+      44565
+     ]
+    ],
+    "spot_usd": {
+     "coinbase": 44568.805,
+     "binance": 44632.43,
+     "blockchain_info": 44565.28,
+     "sources_live": 3
+    },
+    "fees_sat_per_vb": {
+     "error": "Too Many Requests",
+     "message": "Blockstream Explorer API NOTICE: Your request rate exceeds the current limit. Starting July 15 2025, monthly unauthenticated usage will be capped at 500,000 requests/month and 700 requests/hour per IP. To maintain uninterrupted access, get your API key at: https://dashboard.blockstream.info"
+    },
+    "fetched_at_unix": 1797388059
+   },
+   "testnet4_tip_height": 166676,
+   "testnet4_tip_hash": "00000000dae6b989c00c10381fbaddd190f37fc19927e4f531eebd1658cd59a9",
+   "l1_anchor_height": 166676,
+   "l1_anchor_matches_live_testnet4_tip": true,
+   "index_commit_t0": {
+    "layer": "L2",
+    "result": {
+     "accepted": true,
+     "effect": {
+      "commit": "1dd166a2134c82015920cec420b53ab39039ea4c043e65d7f6b9cb5938c91550",
+      "n_sources": 3,
+      "twap_tick": 44588
+     }
+    }
+   },
+   "twap_tick_t0": 44588,
+   "index_commit_t1": {
+    "layer": "L2",
+    "result": {
+     "accepted": true,
+     "effect": {
+      "commit": "1683d9a7f9156492f2585804dd402167e955cf7cb3c4930d178bffb63c2c369f",
+      "n_sources": 3,
+      "twap_tick": 44581
+     }
+    }
+   },
+   "twap_tick_t1": 44581
+  },
+  "ml": {
+   "n_pets": 24,
+   "budget_sats": 888068,
+   "donor_alice_sats": 360518,
+   "donor_bob_sats": 527550,
+   "slow_share_min": 0.0015,
+   "slow_share_max": 1.4994,
+   "pets": [
+    {
+     "pet_id": "19b1f4263",
+     "name": "SYLVESTER",
+     "type": "cat",
+     "age_months": 1,
+     "breed": "Domestic Short Hair",
+     "fee_myr": 1,
+     "photo_amt": 3,
+     "true_speed": 0,
+     "predicted_speed": 2,
+     "p_slow_or_none": 0.1424,
+     "shelter": "A",
+     "boost_sats": 10453
+    },
+    {
+     "pet_id": "8e76c8e39",
+     "name": "Kali",
+     "type": "cat",
+     "age_months": 3,
+     "breed": "Domestic Long Hair",
+     "fee_myr": 50,
+     "photo_amt": 2,
+     "true_speed": 1,
+     "predicted_speed": 2,
+     "p_slow_or_none": 0.5154,
+     "shelter": "B",
+     "boost_sats": 30527
+    },
+    {
+     "pet_id": "234a5a54c",
+     "name": "Tigers",
+     "type": "dog",
+     "age_months": 3,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 5,
+     "true_speed": 4,
+     "predicted_speed": 4,
+     "p_slow_or_none": 1.4991,
+     "shelter": "A",
+     "boost_sats": 96924
+    },
+    {
+     "pet_id": "9415bc79e",
+     "name": "(unnamed)",
+     "type": "cat",
+     "age_months": 4,
+     "breed": "Domestic Short Hair",
+     "fee_myr": 0,
+     "photo_amt": 7,
+     "true_speed": 3,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.8232,
+     "shelter": "B",
+     "boost_sats": 49775
+    },
+    {
+     "pet_id": "c06d167ca",
+     "name": "(unnamed)",
+     "type": "cat",
+     "age_months": 2,
+     "breed": "Domestic Medium Hair",
+     "fee_myr": 0,
+     "photo_amt": 6,
+     "true_speed": 1,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.5884,
+     "shelter": "A",
+     "boost_sats": 34925
+    },
+    {
+     "pet_id": "4a9793dfb",
+     "name": "2 Mths Old Cute Kitties",
+     "type": "cat",
+     "age_months": 2,
+     "breed": "Domestic Medium Hair",
+     "fee_myr": 0,
+     "photo_amt": 1,
+     "true_speed": 1,
+     "predicted_speed": 1,
+     "p_slow_or_none": 0.0088,
+     "shelter": "B",
+     "boost_sats": 5193
+    },
+    {
+     "pet_id": "b10e7605a",
+     "name": "(unnamed)",
+     "type": "cat",
+     "age_months": 1,
+     "breed": "Domestic Short Hair",
+     "fee_myr": 0,
+     "photo_amt": 1,
+     "true_speed": 4,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.8896,
+     "shelter": "A",
+     "boost_sats": 54143
+    },
+    {
+     "pet_id": "b9590d4de",
+     "name": "Sunset",
+     "type": "cat",
+     "age_months": 2,
+     "breed": "Siamese",
+     "fee_myr": 0,
+     "photo_amt": 1,
+     "true_speed": 0,
+     "predicted_speed": 1,
+     "p_slow_or_none": 0.018,
+     "shelter": "B",
+     "boost_sats": 5456
+    },
+    {
+     "pet_id": "e7e1904f4",
+     "name": "Wei Wei",
+     "type": "dog",
+     "age_months": 14,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 3,
+     "true_speed": 0,
+     "predicted_speed": 0,
+     "p_slow_or_none": 0.0015,
+     "shelter": "A",
+     "boost_sats": 5023
+    },
+    {
+     "pet_id": "988988d5b",
+     "name": "Cikenet",
+     "type": "cat",
+     "age_months": 3,
+     "breed": "Domestic Short Hair",
+     "fee_myr": 0,
+     "photo_amt": 19,
+     "true_speed": 1,
+     "predicted_speed": 1,
+     "p_slow_or_none": 0.0717,
+     "shelter": "B",
+     "boost_sats": 7394
+    },
+    {
+     "pet_id": "b38a74866",
+     "name": "Brownie",
+     "type": "cat",
+     "age_months": 6,
+     "breed": "Domestic Short Hair",
+     "fee_myr": 0,
+     "photo_amt": 1,
+     "true_speed": 3,
+     "predicted_speed": 2,
+     "p_slow_or_none": 0.175,
+     "shelter": "A",
+     "boost_sats": 11984
+    },
+    {
+     "pet_id": "1fd342e17",
+     "name": "Max",
+     "type": "dog",
+     "age_months": 78,
+     "breed": "Terrier",
+     "fee_myr": 0,
+     "photo_amt": 2,
+     "true_speed": 4,
+     "predicted_speed": 4,
+     "p_slow_or_none": 1.4994,
+     "shelter": "B",
+     "boost_sats": 96946
+    },
+    {
+     "pet_id": "3422e4906",
+     "name": "Brisco",
+     "type": "dog",
+     "age_months": 1,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 7,
+     "true_speed": 3,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.5354,
+     "shelter": "A",
+     "boost_sats": 31721
+    },
+    {
+     "pet_id": "7a0942d61",
+     "name": "Kitty",
+     "type": "cat",
+     "age_months": 12,
+     "breed": "Domestic Medium Hair",
+     "fee_myr": 0,
+     "photo_amt": 2,
+     "true_speed": 4,
+     "predicted_speed": 4,
+     "p_slow_or_none": 1.4993,
+     "shelter": "B",
+     "boost_sats": 96939
+    },
+    {
+     "pet_id": "850a43f90",
+     "name": "Hunter",
+     "type": "dog",
+     "age_months": 1,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 3,
+     "true_speed": 2,
+     "predicted_speed": 2,
+     "p_slow_or_none": 0.227,
+     "shelter": "A",
+     "boost_sats": 14542
+    },
+    {
+     "pet_id": "8b693ca84",
+     "name": "Bear",
+     "type": "dog",
+     "age_months": 2,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 7,
+     "true_speed": 1,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.5784,
+     "shelter": "B",
+     "boost_sats": 34316
+    },
+    {
+     "pet_id": "97aa9eeac",
+     "name": "Siu Pak & Her 6 Puppies",
+     "type": "dog",
+     "age_months": 0,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 9,
+     "true_speed": 3,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.4924,
+     "shelter": "A",
+     "boost_sats": 29166
+    },
+    {
+     "pet_id": "c02be41e6",
+     "name": "Lost Dog",
+     "type": "dog",
+     "age_months": 3,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 2,
+     "true_speed": 2,
+     "predicted_speed": 2,
+     "p_slow_or_none": 0.2001,
+     "shelter": "B",
+     "boost_sats": 13202
+    },
+    {
+     "pet_id": "aaedd873d",
+     "name": "Peanut",
+     "type": "dog",
+     "age_months": 2,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 1,
+     "true_speed": 2,
+     "predicted_speed": 1,
+     "p_slow_or_none": 0.2034,
+     "shelter": "A",
+     "boost_sats": 13365
+    },
+    {
+     "pet_id": "5842f1ff5",
+     "name": "Miko",
+     "type": "dog",
+     "age_months": 4,
+     "breed": "Mixed Breed",
+     "fee_myr": 150,
+     "photo_amt": 8,
+     "true_speed": 2,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.755,
+     "shelter": "B",
+     "boost_sats": 45362
+    },
+    {
+     "pet_id": "1c59cecac",
+     "name": "Chanelle",
+     "type": "dog",
+     "age_months": 18,
+     "breed": "Beagle",
+     "fee_myr": 0,
+     "photo_amt": 10,
+     "true_speed": 0,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.7586,
+     "shelter": "A",
+     "boost_sats": 45593
+    },
+    {
+     "pet_id": "1bc0f89d8",
+     "name": "Kenit, Kenot, Techit, Ke",
+     "type": "cat",
+     "age_months": 0,
+     "breed": "Greyhound",
+     "fee_myr": 0,
+     "photo_amt": 0,
+     "true_speed": 4,
+     "predicted_speed": 4,
+     "p_slow_or_none": 1.4992,
+     "shelter": "B",
+     "boost_sats": 96931
+    },
+    {
+     "pet_id": "259b10a3e",
+     "name": "Coco",
+     "type": "dog",
+     "age_months": 2,
+     "breed": "Mixed Breed",
+     "fee_myr": 0,
+     "photo_amt": 1,
+     "true_speed": 0,
+     "predicted_speed": 2,
+     "p_slow_or_none": 0.1894,
+     "shelter": "A",
+     "boost_sats": 12679
+    },
+    {
+     "pet_id": "1a76190c5",
+     "name": "Benji & Kimi",
+     "type": "dog",
+     "age_months": 4,
+     "breed": "Shih Tzu",
+     "fee_myr": 0,
+     "photo_amt": 5,
+     "true_speed": 3,
+     "predicted_speed": 3,
+     "p_slow_or_none": 0.7573,
+     "shelter": "B",
+     "boost_sats": 45509
+    }
+   ]
+  },
+  "hedge": {
+   "attempted": true,
+   "vault_deposit_sats": 300000,
+   "vault_cash_after": 835145,
+   "series": "P:35671:PAWFUND",
+   "quote_bid_ask": [
+    34997,
+    35003
+   ],
+   "put_bought": {
+    "qty": 1,
+    "premium": 35003,
+    "fills": [
+     {
+      "counterparty": "vault",
+      "premium": 35003,
+      "qty": 1,
+      "series": "P:35671:PAWFUND",
+      "side": "bid"
+     }
+    ],
+    "buyer": "bridge",
+    "seller": "mm-vault"
+   },
+   "settle": {
+    "twap_tick": 44581,
+    "intrinsic_ticks": 0,
+    "approx_payout_sats": 0,
+    "result": {
+     "series": "P:35671:PAWFUND",
+     "settled_positions": 1,
+     "twap_tick": 44581
+    }
+   },
+   "vault_withdrawn_after_hedge": 300000
+  },
+  "onchain": {
+   "donor_l1_before": {
+    "alice": 13626221,
+    "bob": 4537898
+   },
+   "l2_seq_before": 17,
+   "l2_root_before": "bdffff50b6bcae1ca10c8eefafc9e5768bdfe0a363a88fa2077febe0f1b4fbed",
+   "l2_seq_after": 20,
+   "l2_root_after": "51cf6a641b8c844ef75a346a58e10b0e03347dc90c6bd06ec640fcd7711ab2b4",
+   "reserve_ok_after_settle": true,
+   "l1_custody_sats": 40923401,
+   "l2_total_supply": 2981492,
+   "exits": {
+    "A": {
+     "shelter": "sequencer",
+     "l2_exited_sats": 686578,
+     "l1_before": 0,
+     "l1_after": 686578,
+     "landed": true,
+     "exit_txid": "f3ee8836c088ba6cd82bbba9d93bf919e52eb8e7ad8243182aa875df712f437f",
+     "proof": {
+      "addr": "47489147805420574bef35f389e4d5623a06197f",
+      "amount": 0,
+      "l2_seq": 19,
+      "merkle": [
+       "17e202239b680480958077c6576f8f8ec371cfa9fcf74107beafecf024f2312b",
+       "24fa25049df68f1a833e4b4f8a005fc9c55707cb30f49cf428ac226f6bbbb480"
+      ],
+      "merkle_root": "9f15949feaf46b43bc2c91b0a7ca2292eaa56260ae5db07e068f1f83e3b4f7c1",
+      "pos": 1
+     }
+    },
+    "B": {
+     "shelter": "bridge",
+     "l2_exited_sats": 631484,
+     "l1_before": 0,
+     "l1_after": 631484,
+     "landed": true,
+     "exit_txid": "224efb37bcbc496ff056874947c4247e53ba998e522bf7265314d47202598912",
+     "proof": {
+      "addr": "c94973652491becc80031a0d32749753dddc0318",
+      "amount": 0,
+      "l2_seq": 20,
+      "merkle": [
+       "cdaa0b74ebf0b4015f138bbd5fcc4ccc5f99aeda977feb92f6bc263e356ece53",
+       "934490d3d432f7312f2348e2c3297aedbfb10df970347c29fcabc0e07900ee75"
+      ],
+      "merkle_root": "333c9686db0cafd0310dbf438e08cedef61ba9f9e01fecab260c6824808d6d07",
+      "pos": 2
+     }
+    }
+   },
+   "tx_log": [
+    {
+     "op": "deposit_l2",
+     "donor": "alice",
+     "sats": 360518
+    },
+    {
+     "op": "deposit_l2",
+     "donor": "bob",
+     "sats": 527550
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "19b1f4263",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 10453,
+     "effect": {
+      "sent": 10453,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "8e76c8e39",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 30527,
+     "effect": {
+      "sent": 30527,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "234a5a54c",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 96924,
+     "effect": {
+      "sent": 96924,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "9415bc79e",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 49775,
+     "effect": {
+      "sent": 49775,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "c06d167ca",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 34925,
+     "effect": {
+      "sent": 34925,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "4a9793dfb",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 5193,
+     "effect": {
+      "sent": 5193,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "b10e7605a",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 54143,
+     "effect": {
+      "sent": 54143,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "b9590d4de",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 5456,
+     "effect": {
+      "sent": 5456,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "e7e1904f4",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 5023,
+     "effect": {
+      "sent": 5023,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "988988d5b",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 7394,
+     "effect": {
+      "sent": 7394,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "b38a74866",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 11984,
+     "effect": {
+      "sent": 11984,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "1fd342e17",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 96946,
+     "effect": {
+      "sent": 96946,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "3422e4906",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 31721,
+     "effect": {
+      "sent": 31721,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "7a0942d61",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 96939,
+     "effect": {
+      "sent": 96939,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "850a43f90",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 14542,
+     "effect": {
+      "sent": 14542,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "8b693ca84",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 34316,
+     "effect": {
+      "sent": 34316,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "97aa9eeac",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 29166,
+     "effect": {
+      "sent": 29166,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "c02be41e6",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 13202,
+     "effect": {
+      "sent": 13202,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "aaedd873d",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 13365,
+     "effect": {
+      "sent": 13365,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "5842f1ff5",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 45362,
+     "effect": {
+      "sent": 45362,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "1c59cecac",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 45593,
+     "effect": {
+      "sent": 45593,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "1bc0f89d8",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 96931,
+     "effect": {
+      "sent": 96931,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "259b10a3e",
+     "from": "alice",
+     "to": "sequencer",
+     "sats": 12679,
+     "effect": {
+      "sent": 12679,
+      "to": "47489147805420574bef35f389e4d5623a06197f"
+     }
+    },
+    {
+     "op": "send_l2",
+     "pet_id": "1a76190c5",
+     "from": "bob",
+     "to": "bridge",
+     "sats": 45509,
+     "effect": {
+      "sent": 45509,
+      "to": "c94973652491becc80031a0d32749753dddc0318"
+     }
+    }
+   ],
+   "stage_seconds": 185.1
+  },
+  "seal": {
+   "receipt_digest": "029bbff1ac32805e8e0d5954a45bf842b93a97fc25252cbf8c4134f27c0dd306",
+   "seal": {
+    "campaign_hash": "029bbff1ac32805e8e0d5954a45bf842b93a97fc25252cbf8c4134f27c0dd306",
+    "derivation": {
+     "all_validator_keys_match_genesis_registration": true,
+     "keygen_epoch": "musig_epoch_seed(a_seed)",
+     "matrix_epoch": "musig_epoch_seed(a_seed)",
+     "secret_transform": "hash32:ECyc-L1/musig/valsecret+unhex"
+    },
+    "seal": {
+     "bitmap": 7,
+     "quorum": 3,
+     "r_agg_rows": 6,
+     "sid": "92748a2fc2da38cc6f7076d003a7dac2974a6baad456cff206f70d73681ff305",
+     "signers": [
+      0,
+      1,
+      2
+     ],
+     "z_rows": 16
+    },
+    "verify_below_quorum_rejected": true,
+    "verify_honest": true,
+    "verify_tampered_z_rejected": true,
+    "verify_wrong_message_rejected": true
+   }
+  },
+  "cost": {
+   "ops_processes": [
+    {
+     "pattern": "ecyc_l2d",
+     "rss_kb": 39244
+    },
+    {
+     "pattern": "ecyc_bridge",
+     "rss_kb": 49188
+    },
+    {
+     "pattern": "ecyc_gateway",
+     "rss_kb": 49644
+    },
+    {
+     "pattern": "ecyc-l1d",
+     "rss_kb": 78368
+    },
+    {
+     "pattern": "ecyc-l1d",
+     "rss_kb": 79288
+    },
+    {
+     "pattern": "ecyc-l1d",
+     "rss_kb": 82536
+    },
+    {
+     "pattern": "ecyc-l1d",
+     "rss_kb": 84164
+    }
+   ],
+   "ops_total_rss_mb": 451.6,
+   "campaign_wall_seconds": 204.2,
+   "ml_train_seconds": 18.6,
+   "model_qwk_oof": 0.4029,
+   "note": "4 Rust validators + 3 Python ops processes fit a 512 MB-class host; training was 15 s CPU-only; inference is instantaneous. On a ~$5/mo small VPS this runs with headroom \u2014 the PetFinder.my low-running-cost requirement."
+  }
+ },
+ "wall_seconds_total": 204.2
+}

@@ -1,0 +1,63 @@
+ECyc-L1/L2 acceptance run — 20261216T020716Z
+chain: ecycl1-testnet4  genesis: c8562c847ffe833671d586647495e1eaea594281d4c73af280d32bcddb12cecc
+
+========== PHASE D — single-network UX + curve continuation ==========
+[D] PASS — unified status: one JSON with BTC + L1 + L2 as one network | L1 h156 (final 154), L2 seq 8, testnet4 tip 166675
+[D] PASS — unified balance across layers (L1 final / L2 instant / BTC) | L1=13113912 L2=1232693 SPOT=200000 BTC=0
+[D] PASS — single-network dashboard serves | dashboard bytes=2093
+[D] PASS — curve continuation: existing secp256k1 keys bound to PQ accounts ON-L1, ECDSA independently re-verified from the on-chain record | 2/2 bindings re-verified off-chain from on-chain data
+
+========== PHASE E — classic ECyc-SIS stack continuity ==========
+[E] PASS — ecyc-node v2 on :8080 serving (auto-restart applied if needed) | {"status":"ok","ring_degree":256,"q1":2146959361,"q2":2146418689,"crt_companion"
+[E] PASS — ecyc-node-v3 on :18081 serving (auto-restart applied if needed) | {"challenge_entropy_bits":135.35703165035235,"chamber_buckets_ring1":4095,"chamb
+
+========== PHASE F — Gate 1: forced exits, slashing, failover ==========
+[F] PASS — gateway exposes L2 settle-staleness advisory | staleness=79 blocks
+[F] PASS — settled L2 batch carries an account-tree merkle root | merkle=a9e4965f4c1b6dd9a2f111b1…
+[F] PASS — valid forced exit pays out on L1 (custody -> exiter) | alice 12627076 -> 14346605 (1719529 sats, l2_seq=9)
+[F] PASS — identical forced-exit replay rejected | rejected: l1 rpc submit_tx: 0830b5b288c8d004f2c5a157c8edc3a866c9468bd597e7c4e54636b78a197a46: replay: txid 0830b5b288c8d004f2c5a157c8edc3a866c9468bd597e7c4e5463
+[F] PASS — double forced exit rejected (nullifier) | rejected: l1 rpc submit_tx: fff647ded51f2e4caa9b3e6694a28b24e2a22b08ddf7fb4b11018c48aaa4e683: L2 balance already exited (nullifier spent)
+[F] PASS — tampered forced-exit proof rejected | rejected: l1 rpc submit_tx: 0f4a226fa866aae2f1f7b9f9c7f6b4ecfac4fb52c0015bb0ee382a999b4db8d6: forced-exit merkle proof does not reach the settled root
+[F] PASS — L1-verifiable equivocation slashing pays the bounty | val0 slashed 286836 sats to the evidence submitter (f0e17116e1d56da8…)
+[F] PASS — double slashing of the same validator rejected | rejected: l1 rpc submit_tx: 918f7c8f7f45348ee330f66c41fcf4e01661816601377ca7fe96196c4f99b1ef: validator 0 already slashed
+[F] PASS — backup sequencer promotes after primary death (lease expiry) | backup acting on :19901 after promotion window
+[F] PASS — acting backup settles a batch on L1 | l2.seq 9 -> 10
+[F] PASS — primary sequencer restored after the drill | primary back on :19900 holding the lease
+
+========== PHASE H — 2-of-3 peg-out authority (fail-closed execution) ==========
+[H] PASS — 2-of-3 payout build self-test (witness shape + txid independence) | BIP-143 KAT + multisig witness asserts
+[H] PASS — peg-out intent recorded on L1 and reached finality | id=2cebd45279e5dd29… amount=106836 sat
+[H] PASS — zero-approval execution refused (fail closed) | rejected: l1 rpc mark_pegout_executed: peg-out approvals 0 < required 2 (authority quorum)
+[H] PASS — single authority approval refused (below quorum) | rejected: l1 rpc mark_pegout_executed: peg-out approvals 1 < required 2 (authority quorum)
+[H] PASS — foreign key refused at authority index 0 | rejected: l1 rpc mark_pegout_executed: peg-out approval 0: pk != registered authority pk
+[H] PASS — same member twice refused | rejected: l1 rpc mark_pegout_executed: peg-out approval: duplicate authority index 0
+[H] PASS — approval bound to a different payout refused | rejected: l1 rpc mark_pegout_executed: peg-out approval: invalid signature from authority 0
+[H] PASS — bridge approval endpoint refuses a forged pk | HTTP 400
+[H] PASS — bridge records authority approval 0/2 (not ready) | {"id": "2cebd45279e5dd29752c16b0b5b84c378780f5816edc23887f79e69a07c5f54a", "approvals": 1,
+[H] PASS — bridge reaches 2-of-3 quorum (ready) | {"id": "2cebd45279e5dd29752c16b0b5b84c378780f5816edc23887f79e69a07c5f54a", "approvals": 2,
+[H] PASS — bridge runs the 2-of-3 authority (single-key payouts disabled) | quorum=2 hot=tb1qgcxvq5xjhnsuqvvx98t53zj9g5szgxdwpyr2dy9s5f2k05lcx68slkp9q4
+[H] PASS — 2-of-3 authority executes the payout on L1 (python-signed, rust-verified) | intent 2cebd45279e5dd29… closed by authorities 0+1 over txid abababababab…
+[H] PASS — local execution mark does NOT fork consensus (executed flag is not state-root) | tips=2 distinct, heights spread 1 block(s)
+
+========== PHASE G — Gate 2: ladder, proof-gated upgrades, safe mode ==========
+[G] PASS — challenge-cli lists the 4-tier ladder | chain safe_mode = False  locks = []
+[G] PASS — tier-0 witness verifies offline (consensus mirror) | valid SIS witness
+[G] PASS — tier-0 solved-forgery claim pays the vault | claimant +200000 sats
+[G] PASS — tampered tier-0 witness refused | refusing to submit: row 0: A.z != 0 (mod q)
+[G] PASS — second claim on tier-0 vault rejected (nullifier/vault state) | vault marked claimed after first payout
+[G] PASS — tier-1 warmup-bkz solved and claimed (LLL sufficed) | +800000 sats
+[G] PASS — proof-gated upgrade registered with a deposit + deterministic timelock | activates_at_h=208
+[G] PASS — premature activation refused (timelock not elapsed) | upgrade status=pending
+[G] PASS — CounterProof cancels the upgrade and slashes the deposit | status=rejected slash to claimant +150000 sats
+[G] PASS — tier-3 forgery claim pays the vault AND freezes the network | safe_mode=True payout +5000000 sats
+[G] PASS — safe mode: bridge peg-outs frozen | rejected: l1 rpc submit_tx: 9e7e813dd3ad6508c363d0708385d91dc37f23fb7f9b23dd0bd01d843449a25c: safe mode: bridge peg-outs are frozen (forced exits remain open)
+[G] PASS — safe mode: new deposit registrations frozen | rejected: l1 rpc submit_tx: 1a0daa35dfcf1eafeccdf1f5e526d6b32c9666ecb72a86b358eb1d56c650ca38: safe mode: new deposits are frozen
+[G] PASS — safe mode: new L2 deposits can never settle (end-to-end block) | l2 seq stays 10 while frozen (ops queue, batches rejected)
+[G] PASS — safe mode keeps L1 transfers alive | transfer 419df977408651b1… applied
+[G] PASS — fake norm-leak witness rejected (no out-of-box acceptance) | rejected: l1 rpc submit_tx: dd22651e03f47663a57a3af347453f466155ecbe523182516c62e4c91d7508ca: signature does not verify — not a leak, just invalid
+[G] PASS — differential duel (oracle-attested divergence) locks the signer path | locks=['signer']
+[G] PASS — signer-path lock blocks new committee settlements | rejected: l1 rpc submit_tx: 3b0c6f77b28fcfe2fbc128fec4ed56a8c2c7bfbec8616857c9179207f88e316d: safe mode: new L2 batches are frozen (forced exits remain open)
+
+========== SUMMARY ==========
+47/47 checks passed at 20261216T020716Z
+markdown summary: /home/z/my-project/ecyc-one/l1ops/../verification-logs/l1l2-acceptance-20261216T020716Z.md

@@ -1,0 +1,73 @@
+{
+ "build_log": "/home/z/my-project/upload/build-all.txt",
+ "header": {
+  "mathlib_pin": "mathlib 5450b53e5ddc75d46418fabb605edbf36bd0beb6",
+  "lean_version": "4.30.0-rc2",
+  "modules_declared": 522,
+  "processes": 4
+ },
+ "audit_lines": 522,
+ "namespace_histogram": {
+  "ECSolve": 416,
+  "ECIdentity": 37,
+  "PoissonAlgebra": 1,
+  "Duplication": 1,
+  "ThetaPoisson": 1,
+  "PiSeries": 1,
+  "Moment": 1,
+  "ThetaMoment": 1,
+  "Enumeration": 1,
+  "ThetaEnumeration": 1,
+  "Smoothing": 1,
+  "ThetaSmoothing": 1,
+  "ThetaBox": 1,
+  "FullSearch": 1,
+  "RawMoment": 1,
+  "RawCells": 1,
+  "ThetaReduction": 1,
+  "ThetaHKZ": 1,
+  "ThetaSize": 1,
+  "ThetaHeights": 1,
+  "ThetaBits": 1,
+  "ThetaStates": 1,
+  "ThetaSearchBits": 1,
+  "ThetaCoefficientBits": 1,
+  "UnitPhase": 1,
+  "EntryBounds": 1,
+  "DyadicFactor": 1,
+  "DLog": 41,
+  "InverseRoot": 1,
+  "RootFactors": 1,
+  "FactorProduct": 1
+ },
+ "summed_constants": 22294,
+ "summed_theorem_entries": 15653,
+ "kernel_verdict": {
+  "verdict": "passed",
+  "modules": 522,
+  "constants": 22294,
+  "theorems": 15653
+ },
+ "final_pass_line": "PASS  522 source modules audited in 745.9 s",
+ "consistency": {
+  "modules_declared_equals_audited": true,
+  "constants_sum_matches": true,
+  "theorems_sum_matches": true,
+  "no_error_or_sorry_lines": true,
+  "suspicious_lines": []
+ },
+ "component_map": {
+  "DLog": [
+   "discrete-log machinery of the ECyc-SIS anchor: the endomorphism/lattice structure theorems the SIS verifier's zero-wrap proof rests on",
+   41
+  ],
+  "ECIdentity": [
+   "elliptic-curve identity layer: duplication formulae, jet heights, Tate chains \u2014 the certified algebra under the L1's committee signature scheme",
+   37
+  ],
+  "ECSolve": [
+   "the certified solver core: height machinery, HKZ/LLL reductions, shortest-vector programs, the chamber-extraction verifier the btc-port differential-tests against",
+   416
+  ]
+ }
+}

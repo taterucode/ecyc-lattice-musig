@@ -1,0 +1,104 @@
+[1;92m[+] [0mEnabled environment variable AFL_SKIP_CPUFREQ with value 1[0m
+[1;92m[+] [0mEnabled environment variable AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES with value 1[0m
+[1;92m[+] [0mEnabled environment variable AFL_NO_AFFINITY with value 1[0m
+[1;92m[+] [0mEnabled environment variable AFL_FAST_CAL with value 1[0m
+[1;92m[+] [0mEnabled environment variable AFL_PATH with value /tmp/AFLplusplus-4.31c[0m
+[0;36mafl-fuzz++4.31c[0m based on afl by Michal Zalewski and a large online community
+[1;92m[+] [0mAFL++ is maintained by Marc "van Hauser" Heuse, Dominik Maier, Andrea Fioraldi and Heiko "hexcoder" Eißfeldt[0m
+[1;92m[+] [0mAFL++ is open source, get it at https://github.com/AFLplusplus/AFLplusplus[0m
+[1;92m[+] [0mNOTE: AFL++ >= v3 has changed defaults and behaviours - see README.md[0m
+[1;92m[+] [0mEnabled environment variable ASAN_OPTIONS with value detect_leaks=0:abort_on_error=1:symbolize=0[0m
+[1;92m[+] [0mNo -M/-S set, autoconfiguring for "-S default"[0m
+[1;94m[*] [0mGetting to work...[0m
+[1;92m[+] [0mUsing exploration-based constant power schedule (EXPLORE)[0m
+[1;92m[+] [0mEnabled testcache with 50 MB[0m
+[1;92m[+] [0mGenerating fuzz data with a length of min=1 max=1048576[0m
+[1;94m[*] [0mChecking core_pattern...[0m
+[1;92m[+] [0mLooks like we're not running on a tty, so I'll be a bit less verbose.[0m
+[1;92m[+] [0mYou have 2 CPU cores and 2 runnable tasks (utilization: 100%).[0m
+[1;94m[*] [0mSetting up output directories...[0m
+[1;93m[!] [1;97mWARNING: [0mNot binding to a CPU core (AFL_NO_AFFINITY set).[0m
+[1;94m[*] [0mValidating target binary...[0m
+[1;94m[*] [0mScanning '/home/z/my-project/ecyc-one/btc-port/fuzz/corpus'...[0m
+[1;94m[*] [0mCreating hard links for all input files...[0m
+[1;92m[+] [0mLoaded a total of 26 seeds.[0m
+[1;94m[*] [0mSpinning up the fork server...[0m
+[1;92m[+] [0mAll right - new fork server model v1 is up.[0m
+[1;94m[*] [0mTarget map size: 65536[0m
+[1;94m[*] [0mNo auto-generated dictionary tokens to reuse.[0m
+[1;94m[*] [0mAttempting dry run with 'id:000000,time:0,execs:0,orig:prove_r1.json'...[0m
+[1;90m    len = 74282, map size = 278, exec speed = 8619 us, hash = d7356c60248a5d09
+[0m[1;94m[*] [0mAttempting dry run with 'id:000001,time:0,execs:0,orig:prove_r1_rhi_tampered.json'...[0m
+[1;90m    len = 86078, map size = 280, exec speed = 7982 us, hash = 306d50abaf349eb8
+[0m[1;94m[*] [0mAttempting dry run with 'id:000002,time:0,execs:0,orig:prove_r1_z_tampered.json'...[0m
+[1;90m    len = 86078, map size = 280, exec speed = 7937 us, hash = 306d50abaf349eb8
+[0m[1;93m[!] [1;97mWARNING: [0mNo new instrumentation output, test case may be useless.[0m
+[1;94m[*] [0mAttempting dry run with 'id:000003,time:0,execs:0,orig:prove_r2.json'...[0m
+[1;90m    len = 75107, map size = 278, exec speed = 7935 us, hash = 8e20d0f0ab8cafb9
+[0m[1;94m[*] [0mAttempting dry run with 'id:000004,time:0,execs:0,orig:recon_r1.json'...[0m
+[1;90m    len = 157239, map size = 280, exec speed = 8393 us, hash = b55c11e12edd7d8f
+[0m[1;94m[*] [0mAttempting dry run with 'id:000005,time:0,execs:0,orig:recon_r1_tampered.json'...[0m
+[1;90m    len = 86084, map size = 280, exec speed = 8206 us, hash = 5e4460b7aa9938b4
+[0m[1;93m[!] [1;97mWARNING: [0mNo new instrumentation output, test case may be useless.[0m
+[1;94m[*] [0mAttempting dry run with 'id:000006,time:0,execs:0,orig:recon_r2.json'...[0m
+[1;90m    len = 158022, map size = 280, exec speed = 8275 us, hash = d987c5f1b4c55dbe
+[0m[1;93m[!] [1;97mWARNING: [0mNo new instrumentation output, test case may be useless.[0m
+[1;94m[*] [0mAttempting dry run with 'id:000007,time:0,execs:0,orig:reg-001'...[0m
+[1;90m    len = 42861, map size = 126, exec speed = 2068 us, hash = 99be1739d9e51939
+[0m[1;94m[*] [0mAttempting dry run with 'id:000008,time:0,execs:0,orig:reg-002'...[0m
+[1;90m    len = 42861, map size = 155, exec speed = 1753 us, hash = f91da9771f5755c5
+[0m[1;94m[*] [0mAttempting dry run with 'id:000009,time:0,execs:0,orig:reg-003'...[0m
+[1;90m    len = 42861, map size = 198, exec speed = 2195 us, hash = 8a3c1e3fe44b0ddc
+[0m[1;94m[*] [0mAttempting dry run with 'id:000010,time:0,execs:0,orig:reg-004'...[0m
+[1;90m    len = 42861, map size = 201, exec speed = 2353 us, hash = db279995aa397de9
+[0m[1;94m[*] [0mAttempting dry run with 'id:000011,time:0,execs:0,orig:reg-005'...[0m
+[1;90m    len = 42861, map size = 206, exec speed = 2608 us, hash = 0fa3096e68c00743
+[0m[1;94m[*] [0mAttempting dry run with 'id:000012,time:0,execs:0,orig:reg-006'...[0m
+[1;90m    len = 42861, map size = 204, exec speed = 3664 us, hash = a01600e406b59400
+[0m[1;94m[*] [0mAttempting dry run with 'id:000013,time:0,execs:0,orig:reg-007'...[0m
+[1;90m    len = 42861, map size = 67, exec speed = 1671 us, hash = fbad393bbb44720c
+[0m[1;94m[*] [0mAttempting dry run with 'id:000014,time:0,execs:0,orig:reg-008'...[0m
+[1;90m    len = 42861, map size = 183, exec speed = 1858 us, hash = f10bd2d80410f852
+[0m[1;94m[*] [0mAttempting dry run with 'id:000015,time:0,execs:0,orig:reg-009'...[0m
+[1;90m    len = 42861, map size = 194, exec speed = 2004 us, hash = cb69138341a149b6
+[0m[1;94m[*] [0mAttempting dry run with 'id:000016,time:0,execs:0,orig:reg-010'...[0m
+[1;90m    len = 42861, map size = 198, exec speed = 1878 us, hash = 5c5fe7d059ebb8a2
+[0m[1;94m[*] [0mAttempting dry run with 'id:000017,time:0,execs:0,orig:reg-011'...[0m
+[1;90m    len = 42861, map size = 199, exec speed = 2141 us, hash = fbbe066a7e377e33
+[0m[1;94m[*] [0mAttempting dry run with 'id:000018,time:0,execs:0,orig:reg-012'...[0m
+[1;90m    len = 42861, map size = 200, exec speed = 2578 us, hash = 16c43b509f046506
+[0m[1;94m[*] [0mAttempting dry run with 'id:000019,time:0,execs:0,orig:reg-013'...[0m
+[1;90m    len = 42861, map size = 204, exec speed = 3198 us, hash = 4240905904199da6
+[0m[1;94m[*] [0mAttempting dry run with 'id:000020,time:0,execs:0,orig:reg-014'...[0m
+[1;90m    len = 42861, map size = 300, exec speed = 5195 us, hash = 64744c35ff1fbb6b
+[0m[1;94m[*] [0mAttempting dry run with 'id:000021,time:0,execs:0,orig:reg-015'...[0m
+[1;90m    len = 42861, map size = 139, exec speed = 1912 us, hash = 9bfa80307aafa1e2
+[0m[1;94m[*] [0mAttempting dry run with 'id:000022,time:0,execs:0,orig:v3_live_deploy.json'...[0m
+[1;90m    len = 37218, map size = 603, exec speed = 11861 us, hash = acfe8399b9339ea5
+[0m[1;94m[*] [0mAttempting dry run with 'id:000023,time:0,execs:0,orig:v3_r1.json'...[0m
+[1;90m    len = 37209, map size = 603, exec speed = 11775 us, hash = e5eb3ad7e8aba273
+[0m[1;94m[*] [0mAttempting dry run with 'id:000024,time:0,execs:0,orig:v3_r1_recovered.json'...[0m
+[1;90m    len = 37247, map size = 602, exec speed = 11990 us, hash = 005be168da628c24
+[0m[1;94m[*] [0mAttempting dry run with 'id:000025,time:0,execs:0,orig:v3_r1_tampered.json'...[0m
+[1;90m    len = 42861, map size = 598, exec speed = 10131 us, hash = 8e770b1e920461d4
+[0m[1;92m[+] [0mAll test cases processed.[0m
+[1;93m[!] [1;97mWARNING: [0m[1;91mSome test cases are huge (154 kB) - see docs/fuzzing_in_depth.md#i-improve-the-speed[0m
+[1;93m[!] [1;97mWARNING: [0m[1;91mSome test cases look useless. Consider using a smaller set.[0m
+[1;93m[!] [1;97mWARNING: [0mYou have lots of input files; try starting small.[0m
+[1;92m[+] [0mHere are some useful stats:
+
+[1;90m    Test case count : [0m11 favored, 0 variable, 1 ignored, 26 total
+[1;90m       Bitmap range : [0m67 to 603 bits (average: 274.46 bits)
+[1;90m        Exec timing : [0m1671 to 12.0k us (average: 5391 us)
+[0m
+[1;94m[*] [0m-t option specified. We'll use an exec timeout of 13 ms.[0m
+[1;92m[+] [0mAll set and ready to roll![0m
+[1;94m[*] [0mFuzzing test case #25 (26 total, 0 crashes saved, state: started :-), mode=explore, perf_score=100, weight=1, favorite=1, was_fuzzed=0, exec_us=10131, hits=0, map=598, ascii=0, run_time=0:00:00:00)...[0m
+[?25h[1;91m
+
++++ Testing aborted by user +++
+[0m[1;94m[*] [0mStatistics: 187 new corpus items found, 1.08% coverage achieved, 0 crashes saved, 0 timeouts saved, total runtime 0 days, 0 hrs, 4 min, 59 sec[0m
+[1;94m[*] [0mWriting /home/z/my-project/ecyc-one/btc-port/fuzz/out/20261211T154026Z/default/fastresume.bin ...[0m
+[1;92m[+] [0mfastresume.bin successfully written with 594109 bytes.[0m
+[1;92m[+] [0mWe're done here. Have a nice day!
+[0m

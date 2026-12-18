@@ -1,0 +1,18 @@
+[package]
+name = "ecyc-node-v3"
+version = "3.0.0"
+edition = "2021"
+description = "ECyc-SIS v3-profile node (s=3, ell=16): health / prove / verify with same-ring + CRT-companion checks"
+
+[[bin]]
+name = "ecyc-node-v3"
+path = "src/main.rs"
+
+[dependencies]
+ecyc-sig = { path = "../ecyc-sig" }
+ecyc-cycle = { path = "../ecyc-cycle" }
+ecyc-ring = { path = "../ecyc-ring" }
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

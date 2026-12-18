@@ -1,0 +1,30 @@
+# ECyc-SIS one-command live deployment (port 8080).
+#
+#   docker compose -f deploy/docker-compose.yml up --build
+#
+# Then open http://localhost:8080 — health at /health, the interactive
+# demo at /, the separate prove / verify endpoints under /v1/cycle/*,
+# Prometheus metrics at /metrics, the WASM package under /pkg/.
+
+services:
+  ecyc-sis:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: ecyc-sis:live
+    container_name: ecyc-sis-node
+    ports:
+      - "8080:8080"
+    environment:
+      ECYC_PORT: "8080"
+      ECYC_WEB_DIR: /var/www/web-demo
+    restart: unless-stopped
+    # a full 2-cycle round trip is CPU-heavy (rejection sampling is real);
+    # keep the worker stacks generous
+    ulimits:
+      stack: 16777216
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 1g
